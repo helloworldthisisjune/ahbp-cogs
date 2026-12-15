@@ -7,14 +7,14 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
         if (window.tailwind) tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
                         mono: ['"JetBrains Mono"', 'monospace'],
                     }
                 }
@@ -27,7 +27,30 @@
         input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
         input[type=number] { -moz-appearance: textfield; }
     </style>
-</head>
+<style>
+:root{--ink:#0d192c;--amber:#f6a008;--side:clamp(220px,14vw,252px)}
+body{margin:0;background:#f5f8fa!important;color:#101b30;font-family:"Plus Jakarta Sans",Arial,sans-serif!important}
+#side{position:fixed;inset:0 auto 0 0;width:var(--side);background:var(--ink);color:white;padding:22px 10px;z-index:40;overflow:auto}
+.brand{display:flex;gap:12px;align-items:center;padding:0 6px;font-size:16px;font-weight:800}.brand b{background:var(--amber);color:var(--ink);border-radius:12px;padding:9px 14px;font-size:22px}.brand small{display:block;color:#abb8cb;font-size:10px;font-weight:500}
+#side nav{display:grid;gap:5px;margin-top:38px}#side nav button{display:flex;align-items:center;gap:11px;width:100%;padding:13px 10px;color:#dce5ef;border:1px solid transparent;border-radius:11px;background:none;text-align:left;line-height:1.45;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}#side nav button:hover{background:#1b2a40}#side nav button[aria-current=page]{background:#392f21;color:#ffbd44;border-color:#65502d}#side nav svg{width:17px;height:17px;flex:none}
+#bar{position:sticky;top:0;z-index:30;margin-left:var(--side);background:white;border-bottom:1px solid #e4e8ec;height:64px;display:flex;align-items:center;gap:12px;padding:0 24px}
+#connection{margin-left:auto;display:flex;align-items:center;gap:10px}#db-status-label{font-size:11px;font-weight:700;color:#42566b;background:#eef3f6;padding:6px 10px;border-radius:18px}#sync-now-btn,#menu-toggle{width:36px;height:36px;border:1px solid #dce3e8;border-radius:10px;background:white;font-size:19px;cursor:pointer}#menu-toggle,#veil{display:none}
+#workspace{margin:0 0 0 var(--side);padding:32px max(24px,calc((100vw - var(--side) - 1380px)/2));min-width:0}
+#page-title{font-size:clamp(24px,2.2vw,34px);line-height:1.2;letter-spacing:-.045em;font-weight:800}
+#workspace section{min-width:0}#master-bb-panel button[onclick="toggleNewBBForm()"]:first-of-type{background:var(--amber);color:var(--ink)}
+:focus-visible{outline:3px solid #df9815;outline-offset:2px}
+@media(max-width:900px){
+#side{display:none;width:min(286px,85vw);box-shadow:8px 0 40px #0e1d342a}body.drawer #side{display:block}body.drawer{overflow:hidden}#veil:not([hidden]){display:block;position:fixed;inset:0;background:#0b142a66;z-index:39;border:0}#menu-toggle{display:block;flex:none}#bar{margin:0;padding:0 14px;height:58px}#workspace{margin:0;padding:22px 14px}#connection{gap:5px}#db-status-label{max-width:37vw;line-height:1.3}
+}
+@media(max-width:640px){
+#bar strong{font-size:13px}#master-bb-panel{padding:0;border:none;background:none;box-shadow:none}#master-bb-panel>.overflow-x-auto{border:0;overflow:visible}
+#master-bb-panel table,#master-bb-tbody{display:block}#master-bb-panel thead{display:none}
+#master-bb-tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;margin-bottom:12px;padding:15px;background:#fff;border:1px solid #dfe6ec;border-radius:15px}
+#master-bb-tbody td{padding:0;text-align:left;min-width:0}#master-bb-tbody td:nth-child(2){grid-column:1/-1;grid-row:1}#master-bb-tbody td:nth-child(2) input{padding-left:0;font-size:16px}
+#master-bb-tbody td:nth-child(3){text-align:right}#master-bb-tbody td[data-label]:before{content:attr(data-label);display:block;font-size:11px;font-weight:500;color:#65758a;margin:3px 0}
+#master-bb-tbody td input{max-width:100%;width:100%;text-align:left;min-height:34px}
+}
+</style></head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased">
 
     <!-- Toast Notification -->
@@ -36,70 +59,51 @@
     <!-- ===================================================================== -->
     <!-- 1. TOP NAVIGATION BAR (SEDERHANA & JELAS)                             -->
     <!-- ===================================================================== -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-            <!-- Brand -->
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-slate-900 text-amber-400 font-extrabold text-lg flex items-center justify-center shrink-0 shadow-xs">
-                    A
-                </div>
-                <div class="min-w-0">
-                    <div class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">
-                        AHBP COGS &amp; Opname
-                    </div>
-                    <div class="text-[11px] text-slate-500 truncate hidden sm:block">
-                        Simple Pick &amp; Choose Calculator + Google Sheets Sync
-                    </div>
-                </div>
-            </div>
-
-            <!-- Right DB Status & Sync Controls -->
-            <div class="flex items-center gap-2 shrink-0">
-                <button onclick="openSetupModal()" id="db-status-btn" class="px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-bold text-amber-900 transition cursor-pointer flex items-center gap-1.5">
-                    <span id="db-status-dot">🟡</span>
-                    <span id="db-status-label">Mode Lokal (Klik Setup DB)</span>
-                </button>
-                <button onclick="syncNow()" id="sync-now-btn" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
-                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                    <span class="hidden sm:inline">Sync Sekarang</span>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- ===================================================================== -->
-    <!-- 2. 4 TAB NAVIGASI UTAMA (BESAR & MUDAH DIKLIK)                        -->
-    <!-- ===================================================================== -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
-        <nav class="grid grid-cols-2 lg:grid-cols-5 gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-2xs">
-            <button id="tab-closing" onclick="switchTab('closing')" class="tab-btn">Opname Harian</button>
-            <button onclick="switchTab('racik')" id="tab-racik" class="tab-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-900 text-white transition cursor-pointer flex items-center justify-center gap-2">
-                <i data-lucide="wand-2" class="w-4 h-4 text-amber-400 shrink-0"></i>
-                <span>1. Racik COGS (Pick &amp; Choose)</span>
-            </button>
-            <button onclick="switchTab('opname')" id="tab-opname" class="tab-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer flex items-center justify-center gap-2">
-                <i data-lucide="clipboard-check" class="w-4 h-4 shrink-0"></i>
-                <span>2. Penjualan &amp; Stock Opname</span>
-            </button>
-            <button onclick="switchTab('rekap')" id="tab-rekap" class="tab-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer flex items-center justify-center gap-2">
-                <i data-lucide="table-2" class="w-4 h-4 shrink-0"></i>
-                <span>3. Rekap Semua Menu</span>
-            </button>
-            <button onclick="switchTab('master')" id="tab-master" class="tab-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer flex items-center justify-center gap-2">
-                <i data-lucide="database" class="w-4 h-4 shrink-0"></i>
-                <span>4. Master Bahan &amp; WIP</span>
-            </button>
-        </nav>
+<button id="veil" aria-label="Tutup navigasi" onclick="setDrawer(false)" hidden></button>
+<aside id="side" aria-label="Menu utama">
+<div class="brand"><b>A</b><div>AHBP Portal<small>PT Ananta Hira Boga Pratama</small></div></div>
+<nav><button id="tab-closing" onclick="switchTab('closing')"><i data-lucide="calendar-days"></i><span>Opname Harian</span></button>
+<button id="tab-racik" onclick="switchTab('racik')"><i data-lucide="wand-2"></i><span>Racik COGS (Pick &amp; Choose)</span></button>
+<button id="tab-opname" onclick="switchTab('opname')"><i data-lucide="clipboard-check"></i><span>Penjualan &amp; Stock Opname</span></button>
+<button id="tab-rekap" onclick="switchTab('rekap')"><i data-lucide="table-2"></i><span>Rekap Semua Menu</span></button>
+<button id="tab-master" onclick="switchTab('master')"><i data-lucide="database"></i><span>Master Bahan &amp; WIP</span></button></nav></aside>
+<header id="bar"><button id="menu-toggle" aria-controls="side" aria-expanded="false" aria-label="Buka navigasi" onclick="setDrawer(true)">☰</button><strong>COGS &amp; Opname</strong>
+<div id="connection"><span id="db-status-label" role="status">Memuat database…</span><button id="sync-now-btn" aria-label="Muat ulang data" title="Muat ulang data" onclick="syncNow()">↻</button></div></header>
+<main id="workspace" class="space-y-5"><h1 id="page-title"></h1>
 <section id="view-closing" class="hidden bg-white rounded-2xl p-4"><iframe title="Opname harian Reverse Café" style="width:100%;height:85vh;border:0" srcdoc="&lt;!doctype html&gt;&lt;html lang=id&gt;&lt;meta charset=utf-8&gt;&lt;meta name=viewport content=&quot;width=device-width, initial-scale=1&quot;&gt;&lt;title&gt;Stock Opname · AHBP Portal&lt;/title&gt;&lt;style&gt;
 *{box-sizing:border-box}body{margin:0;font:15px Inter,system-ui,sans-serif;background:#f4f7fa;color:#121d31}aside{position:fixed;inset:0 auto 0 0;width:230px;background:#101d32;color:white;padding:28px 19px}aside strong{display:block;font-size:20px}aside small{color:#aab7ca}.logo{float:left;background:#ffac24;color:#102039;border-radius:13px;font-size:25px;font-weight:800;padding:7px 14px;margin-right:11px}nav{clear:both;padding-top:52px}nav div{padding:16px;color:#acb9cd}nav b{display:block;background:#493725;color:#ffba40;border-radius:10px;padding:16px;border:1px solid #74512a}main{margin-left:230px}header{background:white;border-bottom:1px solid #e2e7eb;padding:20px 4%;display:flex;justify-content:space-between;align-items:center}small,p,label{color:#667487}section{max-width:1340px;margin:auto;padding:30px 4%}h1{font-size:36px;letter-spacing:-1.5px;margin:5px 0}h2{font-size:20px;margin:0}p{margin:8px 0 20px}.top,.tools,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0}.card,article{background:white;border:1px solid #dfe5eb;border-radius:17px;padding:21px}.card span{display:block;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}.card b{font-size:32px}.dark{background:#13223a;color:white}.dark span{color:#ffbc4f}button,input,select{font:inherit;padding:9px 12px;border:1px solid #ccd5de;border-radius:8px;background:white;color:inherit}button{cursor:pointer;font-weight:650}.active,#save{background:#ffae23;border-color:#ffae23;color:#151e30}.tools{margin:17px 0}.scroll{max-height:48vh;overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}th{position:sticky;top:0;background:#f3f6f9;font-size:12px;color:#556479}td,th{padding:10px;border-bottom:1px solid #e9edf0}td:first-child{font-weight:580}td input{width:94px}footer{padding-top:15px}#msg{color:#176851}.sub{font-size:13px}progress{width:100%;height:6px;accent-color:#f4a51f}@media(max-width:800px){aside{display:none}main{margin:0}section{padding:16px}.cards{gap:7px}.card,article{padding:13px}.card span{font-size:10px}h1{font-size:29px}td,th{padding:8px 4px}td input{width:67px}header{font-size:13px}.scroll{max-height:52vh}}
-aside,header{display:none}main{margin:0}section{padding:8px 0;background:white}.scroll{max-height:45vh}body{background:white}&lt;/style&gt;&lt;aside&gt;&lt;div class=logo&gt;A&lt;/div&gt;&lt;strong&gt;AHBP Portal&lt;/strong&gt;&lt;small&gt;Operasional outlet&lt;/small&gt;&lt;nav&gt;&lt;div&gt;Sales &amp; Target&lt;/div&gt;&lt;b&gt;▦　Stock Opname&lt;/b&gt;&lt;div&gt;Rekap &amp; Payroll&lt;/div&gt;&lt;div&gt;Jadwal Shift&lt;/div&gt;&lt;/nav&gt;&lt;/aside&gt;&lt;main&gt;&lt;header&gt;&lt;b&gt;AHBP Portal　 /　 Stock Opname&lt;/b&gt;&lt;span&gt;Reverse Café · Blok M&lt;/span&gt;&lt;/header&gt;&lt;section&gt;&lt;div class=top&gt;&lt;div&gt;&lt;h1&gt;Stock opname harian&lt;/h1&gt;&lt;p&gt;Hitung sisa bahan saat closing, lalu simpan hasilnya.&lt;/p&gt;&lt;/div&gt;&lt;label&gt;Tanggal opname&lt;br&gt;&lt;input id=day type=date min=2026-12-16 value=2026-12-16&gt;&lt;/label&gt;&lt;/div&gt;&lt;div class=top&gt;&lt;div&gt;&lt;button id=B&gt;Bar&lt;/button&gt; &lt;button id=K&gt;Kitchen&lt;/button&gt;&lt;/div&gt;&lt;small id=source&gt;&lt;/small&gt;&lt;/div&gt;&lt;div class=cards&gt;&lt;div class=card&gt;&lt;span&gt;Total bahan&lt;/span&gt;&lt;b id=total&gt;&lt;/b&gt;&lt;/div&gt;&lt;div class=card&gt;&lt;span&gt;Sudah dihitung&lt;/span&gt;&lt;b id=done&gt;&lt;/b&gt;&lt;progress id=progress&gt;&lt;/progress&gt;&lt;/div&gt;&lt;div class=&quot;card dark&quot;&gt;&lt;span&gt;Belum dihitung&lt;/span&gt;&lt;b id=left&gt;&lt;/b&gt;&lt;/div&gt;&lt;/div&gt;&lt;article&gt;&lt;h2&gt;Input stok fisik&lt;/h2&gt;&lt;p class=sub&gt;Isi 0 untuk stok habis. Kosongkan jika bahan belum dihitung.&lt;/p&gt;&lt;div class=tools&gt;&lt;input id=query type=search placeholder=&quot;Cari nama bahan…&quot; aria-label=&quot;Cari bahan&quot;&gt;&lt;select id=filter aria-label=&quot;Filter status&quot;&gt;&lt;option&gt;Semua bahan&lt;/option&gt;&lt;option&gt;Belum dihitung&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;div class=scroll&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Nama bahan&lt;/th&gt;&lt;th&gt;Referensi&lt;br&gt;15 Des&lt;/th&gt;&lt;th&gt;Stok fisik&lt;/th&gt;&lt;th&gt;Satuan&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody id=rows&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&lt;footer&gt;&lt;small id=msg aria-live=polite&gt;&lt;/small&gt;&lt;button id=save&gt;Simpan opname&lt;/button&gt;&lt;/footer&gt;&lt;/article&gt;&lt;/section&gt;&lt;/main&gt;&lt;script&gt;const bar=[[&quot;Beans Houseblend&quot;, &quot;gr&quot;, 5713], [&quot;Beans infused Lemon&quot;, &quot;gr&quot;, 2638], [&quot;Beans infused Honeydew&quot;, &quot;gr&quot;, 2095], [&quot;Beans infused leci&quot;, &quot;gr&quot;, 2345], [&quot;Beans infused peach&quot;, &quot;gr&quot;, 2362], [&quot;Beans infused blackcurrant&quot;, &quot;gr&quot;, 1971], [&quot;Beans infused Strawberry&quot;, &quot;gr&quot;, 2767], [&quot;Beans infused Mangga&quot;, &quot;gr&quot;, 2366], [&quot;Bubuk Creamer&quot;, &quot;gr&quot;, 2000], [&quot;Bubuk Coklat&quot;, &quot;gr&quot;, 430], [&quot;Bubuk Matcha&quot;, &quot;gr&quot;, 756], [&quot;Evaporasi&quot;, &quot;ml&quot;, 3868], [&quot;Susu Full Cream&quot;, &quot;ml&quot;, 36975], [&quot;Yogurt&quot;, &quot;ml&quot;, 1294], [&quot;Flavour Butterscout&quot;, &quot;ml&quot;, 2523], [&quot;Flavour Palm Sugar&quot;, &quot;ml&quot;, 1629], [&quot;Flavour Lecy&quot;, &quot;ml&quot;, 2053], [&quot;Syrup Orange Tropicana&quot;, &quot;ml&quot;, 617], [&quot;Chi Sparkling Peach&quot;, &quot;ml&quot;, 1420], [&quot;Whiping Cream&quot;, &quot;ml&quot;, 5992], [&quot;Buah Lecy&quot;, &quot;gr&quot;, 635], [&quot;Buah Lemon&quot;, &quot;pcs&quot;, 13], [&quot;Buah Jeruk&quot;, &quot;pcs&quot;, 3], [&quot;Buah Pisang&quot;, &quot;gr&quot;, 765], [&quot;Buah Strawberry&quot;, &quot;gr&quot;, 1015], [&quot;Tea Dandang&quot;, &quot;gr&quot;, 400], [&quot;Tea Tong Ji&quot;, &quot;gr&quot;, 450], [&quot;Tea Cap Botol&quot;, &quot;gr&quot;, 320], [&quot;Stetes Sugar&quot;, &quot;btl&quot;, 3], [&quot;Preparation CB Leci&quot;, &quot;ml&quot;, 5000], [&quot;Preparation CB Lemon&quot;, &quot;ml&quot;, 4500], [&quot;Preparation CB Peach&quot;, &quot;ml&quot;, 1000], [&quot;Preparation CB Blackcurrant&quot;, &quot;ml&quot;, 3200], [&quot;Preparation CB Melon&quot;, &quot;ml&quot;, 1300], [&quot;Preparation CB Strawberry&quot;, &quot;ml&quot;, 2100], [&quot;Preparation CB Mangga&quot;, &quot;ml&quot;, 600], [&quot;Preparation Creamer&quot;, &quot;ml&quot;, 1000], [&quot;Preparation SKM&quot;, &quot;ml&quot;, 200], [&quot;Preparation Tea Jasmine&quot;, &quot;gr&quot;, 190], [&quot;Cup Cold&quot;, &quot;pcs&quot;, 898], [&quot;Cup Hot&quot;, &quot;pcs&quot;, 351], [&quot;Sour Lemon&quot;, &quot;ml&quot;, 5050], [&quot;Cuka Apel&quot;, &quot;ml&quot;, 11948], [&quot;Saktea Jasmine&quot;, &quot;pcs&quot;, 110], [&quot;Saktea Mangga&quot;, &quot;pcs&quot;, 103], [&quot;Saktea Scarlett&quot;, &quot;pcs&quot;, 10], [&quot;Saktea Goodnight&quot;, &quot;pcs&quot;, 8], [&quot;Saktea Berry&quot;, &quot;pcs&quot;, 70], [&quot;Saktea Mint cream&quot;, &quot;pcs&quot;, null], [&quot;Saktea Morning&quot;, &quot;pcs&quot;, 24], [&quot;Saktea Tropical&quot;, &quot;pcs&quot;, 10], [&quot;Saktea Garden&quot;, &quot;pcs&quot;, 3]]&lt;/script&gt;&lt;script&gt;
-const kitchen=[[&#x27;Patty Redville&#x27;,&#x27;pcs&#x27;,null],[&#x27;Bun burger&#x27;,&#x27;pcs&#x27;,null],[&#x27;Daging sapi&#x27;,&#x27;gr&#x27;,null],[&#x27;Keju slice&#x27;,&#x27;pcs&#x27;,null],[&#x27;Saus burger&#x27;,&#x27;gr&#x27;,null]];
-let area=&#x27;Bar&#x27;,date=day.value,drafts={};function key(){return &#x27;reverse-opname-v1/&#x27;+area+&#x27;/&#x27;+date}function list(){return area===&#x27;Bar&#x27;?bar:kitchen}function data(){if(!drafts[key()]){try{drafts[key()]=JSON.parse(localStorage.getItem(key()))||{}}catch{drafts[key()]={}}}return drafts[key()]}
-function stats(){let n=Object.keys(data()).length;total.textContent=list().length;done.textContent=n;left.textContent=list().length-n;progress.max=list().length;progress.value=n}
-function render(){B.classList.toggle(&#x27;active&#x27;,area===&#x27;Bar&#x27;);K.classList.toggle(&#x27;active&#x27;,area===&#x27;Kitchen&#x27;);source.textContent=area===&#x27;Bar&#x27;?&#x27;Referensi PDF · 15 Desember 2026&#x27;:&#x27;Contoh bahan kitchen · simulasi&#x27;;rows.replaceChildren();list().forEach(([name,unit,ref],i)=&gt;{if(!name.toLowerCase().includes(query.value.toLowerCase())||(filter.selectedIndex&amp;&amp;data()[i]!==undefined))return;let tr=rows.insertRow();tr.insertCell().textContent=name;tr.insertCell().textContent=ref==null?&#x27;—&#x27;:ref.toLocaleString(&#x27;id-ID&#x27;);let input=document.createElement(&#x27;input&#x27;);input.type=&#x27;number&#x27;;input.step=[&#x27;pcs&#x27;,&#x27;btl&#x27;].includes(unit)?&#x27;1&#x27;:&#x27;any&#x27;;input.min=&#x27;0&#x27;;input.placeholder=&#x27;Isi&#x27;;input.setAttribute(&#x27;aria-label&#x27;,&#x27;Stok fisik &#x27;+name);input.value=data()[i]??&#x27;&#x27;;tr.insertCell().append(input);tr.insertCell().textContent=unit;input.oninput=()=&gt;{if(input.value===&#x27;&#x27;||!input.validity.valid)delete data()[i];else data()[i]=Number(input.value);stats();msg.textContent=&#x27;Perubahan belum disimpan&#x27;};input.onchange=()=&gt;{if(filter.selectedIndex&amp;&amp;input.validity.valid)render()}});if(!rows.children.length)rows.insertRow().insertCell().textContent=&#x27;Tidak ada bahan yang cocok.&#x27;;stats()}
-function switchArea(a){area=a;query.value=&#x27;&#x27;;filter.selectedIndex=0;msg.textContent=&#x27;&#x27;;render()}B.onclick=()=&gt;switchArea(&#x27;Bar&#x27;);K.onclick=()=&gt;switchArea(&#x27;Kitchen&#x27;);day.onchange=()=&gt;{if(!day.value||!day.validity.valid){day.value=date;return}date=day.value;switchArea(area)};query.oninput=filter.onchange=render;save.onclick=()=&gt;{let bad=rows.querySelector(&#x27;input:invalid&#x27;);if(bad){bad.reportValidity();return}try{localStorage.setItem(key(),JSON.stringify(data()));msg.textContent=done.textContent+&#x27; bahan tersimpan di browser ini.&#x27;}catch{msg.textContent=&#x27;Penyimpanan browser tidak tersedia.&#x27;}};render()
-&lt;/script&gt;&lt;/html&gt;
-"></iframe></section>
+aside,header{display:none}main{margin:0}section{padding:8px 0;background:white}.scroll{max-height:45vh}body{background:white}aside,header{display:none}main{margin:0}section{padding:12px}body{font-family:system-ui,sans-serif}&lt;/style&gt;&lt;aside&gt;&lt;div class=logo&gt;A&lt;/div&gt;&lt;strong&gt;AHBP Portal&lt;/strong&gt;&lt;small&gt;Operasional outlet&lt;/small&gt;&lt;nav&gt;&lt;div&gt;Sales &amp; Target&lt;/div&gt;&lt;b&gt;▦　Stock Opname&lt;/b&gt;&lt;div&gt;Rekap &amp; Payroll&lt;/div&gt;&lt;div&gt;Jadwal Shift&lt;/div&gt;&lt;/nav&gt;&lt;/aside&gt;&lt;main&gt;&lt;header&gt;&lt;b&gt;AHBP Portal　 /　 Stock Opname&lt;/b&gt;&lt;span&gt;Reverse Café · Blok M&lt;/span&gt;&lt;/header&gt;&lt;section&gt;&lt;div class=top&gt;&lt;div&gt;&lt;h1&gt;Stock opname harian&lt;/h1&gt;&lt;p&gt;Hitung sisa bahan saat closing, lalu simpan hasilnya.&lt;/p&gt;&lt;/div&gt;&lt;label&gt;Tanggal opname&lt;br&gt;&lt;input id=day type=date min=2026-12-16 value=2026-12-16&gt;&lt;/label&gt;&lt;/div&gt;&lt;div class=top&gt;&lt;div&gt;&lt;button id=B&gt;Bar&lt;/button&gt; &lt;button id=K&gt;Kitchen&lt;/button&gt;&lt;/div&gt;&lt;small id=source&gt;&lt;/small&gt;&lt;/div&gt;&lt;div class=cards&gt;&lt;div class=card&gt;&lt;span&gt;Total bahan&lt;/span&gt;&lt;b id=total&gt;&lt;/b&gt;&lt;/div&gt;&lt;div class=card&gt;&lt;span&gt;Sudah dihitung&lt;/span&gt;&lt;b id=done&gt;&lt;/b&gt;&lt;progress id=progress&gt;&lt;/progress&gt;&lt;/div&gt;&lt;div class=&quot;card dark&quot;&gt;&lt;span&gt;Belum dihitung&lt;/span&gt;&lt;b id=left&gt;&lt;/b&gt;&lt;/div&gt;&lt;/div&gt;&lt;article&gt;&lt;h2&gt;Input stok fisik&lt;/h2&gt;&lt;p class=sub&gt;Isi 0 untuk stok habis. Kosongkan jika bahan belum dihitung.&lt;/p&gt;&lt;div class=tools&gt;&lt;input id=query type=search placeholder=&quot;Cari nama bahan…&quot; aria-label=&quot;Cari bahan&quot;&gt;&lt;select id=filter aria-label=&quot;Filter status&quot;&gt;&lt;option&gt;Semua bahan&lt;/option&gt;&lt;option&gt;Belum dihitung&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;div class=scroll&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Nama bahan&lt;/th&gt;&lt;th&gt;Referensi&lt;br&gt;15 Des&lt;/th&gt;&lt;th&gt;Stok fisik&lt;/th&gt;&lt;th&gt;Satuan&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody id=rows&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&lt;footer&gt;&lt;small id=msg aria-live=polite&gt;&lt;/small&gt;&lt;button id=save&gt;Simpan opname&lt;/button&gt;&lt;/footer&gt;&lt;/article&gt;&lt;/section&gt;&lt;/main&gt;&lt;script&gt;const bar=[[&quot;Beans Houseblend&quot;, &quot;gr&quot;, 5713], [&quot;Beans infused Lemon&quot;, &quot;gr&quot;, 2638], [&quot;Beans infused Honeydew&quot;, &quot;gr&quot;, 2095], [&quot;Beans infused leci&quot;, &quot;gr&quot;, 2345], [&quot;Beans infused peach&quot;, &quot;gr&quot;, 2362], [&quot;Beans infused blackcurrant&quot;, &quot;gr&quot;, 1971], [&quot;Beans infused Strawberry&quot;, &quot;gr&quot;, 2767], [&quot;Beans infused Mangga&quot;, &quot;gr&quot;, 2366], [&quot;Bubuk Creamer&quot;, &quot;gr&quot;, 2000], [&quot;Bubuk Coklat&quot;, &quot;gr&quot;, 430], [&quot;Bubuk Matcha&quot;, &quot;gr&quot;, 756], [&quot;Evaporasi&quot;, &quot;ml&quot;, 3868], [&quot;Susu Full Cream&quot;, &quot;ml&quot;, 36975], [&quot;Yogurt&quot;, &quot;ml&quot;, 1294], [&quot;Flavour Butterscout&quot;, &quot;ml&quot;, 2523], [&quot;Flavour Palm Sugar&quot;, &quot;ml&quot;, 1629], [&quot;Flavour Lecy&quot;, &quot;ml&quot;, 2053], [&quot;Syrup Orange Tropicana&quot;, &quot;ml&quot;, 617], [&quot;Chi Sparkling Peach&quot;, &quot;ml&quot;, 1420], [&quot;Whiping Cream&quot;, &quot;ml&quot;, 5992], [&quot;Buah Lecy&quot;, &quot;gr&quot;, 635], [&quot;Buah Lemon&quot;, &quot;pcs&quot;, 13], [&quot;Buah Jeruk&quot;, &quot;pcs&quot;, 3], [&quot;Buah Pisang&quot;, &quot;gr&quot;, 765], [&quot;Buah Strawberry&quot;, &quot;gr&quot;, 1015], [&quot;Tea Dandang&quot;, &quot;gr&quot;, 400], [&quot;Tea Tong Ji&quot;, &quot;gr&quot;, 450], [&quot;Tea Cap Botol&quot;, &quot;gr&quot;, 320], [&quot;Stetes Sugar&quot;, &quot;btl&quot;, 3], [&quot;Preparation CB Leci&quot;, &quot;ml&quot;, 5000], [&quot;Preparation CB Lemon&quot;, &quot;ml&quot;, 4500], [&quot;Preparation CB Peach&quot;, &quot;ml&quot;, 1000], [&quot;Preparation CB Blackcurrant&quot;, &quot;ml&quot;, 3200], [&quot;Preparation CB Melon&quot;, &quot;ml&quot;, 1300], [&quot;Preparation CB Strawberry&quot;, &quot;ml&quot;, 2100], [&quot;Preparation CB Mangga&quot;, &quot;ml&quot;, 600], [&quot;Preparation Creamer&quot;, &quot;ml&quot;, 1000], [&quot;Preparation SKM&quot;, &quot;ml&quot;, 200], [&quot;Preparation Tea Jasmine&quot;, &quot;gr&quot;, 190], [&quot;Cup Cold&quot;, &quot;pcs&quot;, 898], [&quot;Cup Hot&quot;, &quot;pcs&quot;, 351], [&quot;Sour Lemon&quot;, &quot;ml&quot;, 5050], [&quot;Cuka Apel&quot;, &quot;ml&quot;, 11948], [&quot;Saktea Jasmine&quot;, &quot;pcs&quot;, 110], [&quot;Saktea Mangga&quot;, &quot;pcs&quot;, 103], [&quot;Saktea Scarlett&quot;, &quot;pcs&quot;, 10], [&quot;Saktea Goodnight&quot;, &quot;pcs&quot;, 8], [&quot;Saktea Berry&quot;, &quot;pcs&quot;, 70], [&quot;Saktea Mint cream&quot;, &quot;pcs&quot;, null], [&quot;Saktea Morning&quot;, &quot;pcs&quot;, 24], [&quot;Saktea Tropical&quot;, &quot;pcs&quot;, 10], [&quot;Saktea Garden&quot;, &quot;pcs&quot;, 3]]&lt;/script&gt;&lt;script&gt;
+let catalog=[],counts={},changes={},area=&#x27;Bar&#x27;,date=day.value,request=0,loading=true;
+function list(){return catalog.filter(r=&gt;r[2]===area).map(r=&gt;[r[1],r[3],bar.find(b=&gt;b[0]===r[1]&amp;&amp;b[1]===r[3])?.[2]??null,r[0]])}
+function data(){return counts}
+function stats(){let n=list().filter(r=&gt;data()[r[3]]!==undefined).length;total.textContent=list().length;done.textContent=n;left.textContent=list().length-n;progress.max=list().length;progress.value=n}
+function render(){B.classList.toggle(&#x27;active&#x27;,area===&#x27;Bar&#x27;);K.classList.toggle(&#x27;active&#x27;,area===&#x27;Kitchen&#x27;);source.textContent=area===&#x27;Bar&#x27;?&#x27;Referensi PDF · 15 Desember 2026&#x27;:&#x27;Master Kitchen · Google Sheets&#x27;;rows.replaceChildren();list().forEach(([name,unit,ref,i])=&gt;{if(!name.toLowerCase().includes(query.value.toLowerCase())||(filter.selectedIndex&amp;&amp;data()[i]!==undefined))return;let tr=rows.insertRow();tr.insertCell().textContent=name;tr.insertCell().textContent=ref==null?&#x27;—&#x27;:ref.toLocaleString(&#x27;id-ID&#x27;);let input=document.createElement(&#x27;input&#x27;);input.type=&#x27;number&#x27;;input.step=[&#x27;pcs&#x27;,&#x27;btl&#x27;].includes(unit)?&#x27;1&#x27;:&#x27;any&#x27;;input.min=&#x27;0&#x27;;input.placeholder=&#x27;Isi&#x27;;input.setAttribute(&#x27;aria-label&#x27;,&#x27;Stok fisik &#x27;+name);input.value=data()[i]??&#x27;&#x27;;tr.insertCell().append(input);tr.insertCell().textContent=unit;input.disabled=loading;input.oninput=()=&gt;{if(input.value===&#x27;&#x27;||!input.validity.valid)delete data()[i];else data()[i]=Number(input.value);if(data()[i]===undefined)delete changes[i];else changes[i]=data()[i];stats();msg.textContent=&#x27;Perubahan belum disimpan&#x27;};input.onchange=()=&gt;{if(filter.selectedIndex&amp;&amp;input.validity.valid)render()}});if(!rows.children.length)rows.insertRow().insertCell().textContent=&#x27;Tidak ada bahan yang cocok.&#x27;;stats()}
+function busy(value){loading=value;save.disabled=B.disabled=K.disabled=day.disabled=value;render()}
+async function loadDay(){
+ const token=++request;busy(true);msg.textContent=&#x27;Memuat data…&#x27;;
+ try {
+  const [master,opname]=await Promise.all([parent.apiCall({action:&#x27;MASTER&#x27;}),parent.apiCall({action:&#x27;OPNAME&#x27;,date})]);
+  if(token!==request)return;
+  if(!Array.isArray(master.data)||!Array.isArray(opname.data))throw Error(&#x27;Format API opname tidak cocok. Periksa versi Code.gs.&#x27;);
+  catalog=master.data;counts={};changes={};
+  opname.data.forEach(r=&gt;{if(typeof r[5]===&#x27;number&#x27;)counts[r[3]]=r[5]});
+  busy(false);msg.textContent=list().length?&#x27;Data Google Sheets dimuat.&#x27;:&#x27;Master bahan area ini masih kosong.&#x27;;
+ }catch(err){catalog=[];counts={};busy(false);save.disabled=true;msg.textContent=&#x27;Gagal memuat. &#x27;+err.message}
+}
+function switchArea(next){area=next;query.value=&#x27;&#x27;;filter.selectedIndex=0;render();msg.textContent=list().length?&#x27;&#x27;:&#x27;Master bahan area ini masih kosong.&#x27;}
+B.onclick=()=&gt;switchArea(&#x27;Bar&#x27;);K.onclick=()=&gt;switchArea(&#x27;Kitchen&#x27;);
+day.onchange=()=&gt;{if(!day.value||!day.validity.valid||(Object.keys(changes).length&amp;&amp;!confirm(&#x27;Ganti tanggal dan abaikan perubahan?&#x27;))){day.value=date;return}date=day.value;loadDay()};
+query.oninput=filter.onchange=render;
+save.onclick=async()=&gt;{
+ const invalid=rows.querySelector(&#x27;input:invalid&#x27;);if(invalid){invalid.reportValidity();return}
+ const items=Object.entries(changes).filter(([code])=&gt;list().some(r=&gt;r[3]===code)).map(([code,qty])=&gt;({code,qty}));
+ if(!items.length){msg.textContent=&#x27;Belum ada perubahan untuk disimpan.&#x27;;return}
+ busy(true);msg.textContent=&#x27;Menyimpan…&#x27;;
+ try{const result=await parent.apiCall({},{action:&#x27;SAVE_OPNAME&#x27;,date,items});if(result.status!==&#x27;success&#x27;)throw Error(&#x27;Belum terkonfirmasi&#x27;);items.forEach(i=&gt;delete changes[i.code]);msg.textContent=items.length+&#x27; bahan tersimpan di Google Sheets.&#x27;}
+ catch(err){msg.textContent=&#x27;Belum terkonfirmasi. &#x27;+err.message}finally{busy(false)}
+};
+window.addEventListener(&#x27;load&#x27;,loadDay);
+&lt;/script&gt;&lt;/html&gt;"></iframe></section>
 
         <!-- =================================================================== -->
         <!-- TAB 1: RACIK COGS (PICK & CHOOSE)                                   -->
@@ -579,75 +583,6 @@ function switchArea(a){area=a;query.value=&#x27;&#x27;;filter.selectedIndex=0;ms
     <!-- ===================================================================== -->
     <!-- MODAL: SETUP & DEPLOY (GOOGLE SHEETS + GITHUB + VERCEL)               -->
     <!-- ===================================================================== -->
-    <div id="setup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
-        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-5">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <div>
-                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Setup Database &amp; Deploy (3 Langkah Simpel)</h3>
-                    <p class="text-xs text-slate-500">Hubungkan ke Google Sheets + Upload GitHub + Live di Vercel</p>
-                </div>
-                <button onclick="closeSetupModal()" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
-            </div>
-
-            <!-- LANGKAH 1: DATABASE GOOGLE SHEETS -->
-            <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="text-xs sm:text-sm font-extrabold text-emerald-950">1️⃣ Database Google Sheets (Apps Script Web App)</div>
-                    <button onclick="copyCodeGsScript()" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">
-                        📋 Copy Script Code.gs
-                    </button>
-                </div>
-                <p class="text-[11px] text-emerald-900 leading-relaxed">
-                    Buka database Reverse Café → Extensions → Apps Script. Tempel Code.gs, jalankan setupDatabase, lalu deploy sebagai Web app sesuai akses tim. Masukkan URL /exec di bawah.
-                </p>
-                <input type="url" id="gs-webapp-url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full bg-white border border-emerald-300 rounded-xl px-3.5 py-2.5 text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="saveAndPullGoogleSheets()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">
-                        Tes &amp; Tarik Data
-                    </button>
-                    <button onclick="pushAllToGoogleSheets()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer">
-                        Push Semua Data ke Sheet
-                    </button>
-                    <button onclick="disconnectGoogleSheets()" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-600 cursor-pointer">
-                        Putus Koneksi
-                    </button>
-                </div>
-            </div>
-
-            <!-- LANGKAH 2: GITHUB -->
-            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="text-xs sm:text-sm font-extrabold text-slate-900">2️⃣ Upload ke GitHub</div>
-                    <button onclick="downloadHtmlFile()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">
-                        ⬇️ Download index.html
-                    </button>
-                </div>
-                <p class="text-xs text-slate-600 leading-relaxed">
-                    1. Buat repository baru di <strong>github.com</strong> (misal: <code>ahbp-cogs-opname</code>).<br>
-                    2. Klik <strong>Add file &rarr; Upload files</strong> dan upload file <code>index.html</code> ini.
-                </p>
-            </div>
-
-            <!-- LANGKAH 3: VERCEL -->
-            <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-1.5">
-                <div class="text-xs sm:text-sm font-extrabold text-sky-950">3️⃣ Deploy Live di Vercel</div>
-                <p class="text-xs text-sky-900 leading-relaxed">
-                    1. Buka <strong>vercel.com</strong> &rarr; klik <strong>Add New Project</strong> &rarr; Import repository GitHub tadi.<br>
-                    2. Langsung klik <strong>Deploy</strong> (otomatis online di HP kasir/bar &amp; laptop tanpa setting tambahan).
-                </p>
-            </div>
-
-            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-                <button onclick="resetToDefaultData()" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">
-                    Reset ke Data Awal AHBP
-                </button>
-                <button onclick="closeSetupModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-xs font-bold text-slate-800 cursor-pointer">
-                    Tutup
-                </button>
-            </div>
-        </div>
-    </div>
-
     <script>
         // =========================================================================
         // 1. DATA AWAL LENGKAP AHBP (BB001-BB030, WIP01-WIP05, 10 MENU RIIL)
@@ -834,7 +769,7 @@ function switchArea(a){area=a;query.value=&#x27;&#x27;;filter.selectedIndex=0;ms
         // 3. APPLICATION STATE & STORAGE
         // =========================================================================
         const STORAGE_KEY = 'ahbp_simple_cogs_opname_v1';
-        const GS_URL_KEY = 'ahbp_gs_webapp_url_v1';
+        const API_URL = 'https://script.google.com/macros/s/AKfycbyfaikJCOI_IWRtcO_71aEKQzylNiIielgvKbTj3HiQ9n5EMG0GrlJQ7xxZQbwQ6dC3/exec';
 
         let appState = {
             activeTab: 'racik',
@@ -867,9 +802,7 @@ function switchArea(a){area=a;query.value=&#x27;&#x27;;filter.selectedIndex=0;ms
             pickerContext: { mode: 'DRAFT', rowIndex: 0 }
         };
 
-        function getGsUrl() {
-            return (localStorage.getItem(GS_URL_KEY) || '').trim();
-        }
+
 
         function loadAppState() {
             try {
@@ -1771,15 +1704,15 @@ function switchArea(a){area=a;query.value=&#x27;&#x27;;filter.selectedIndex=0;ms
                         <td class="py-2 px-2.5">
                             <span class="text-[10px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded">${m.cat}</span>
                         </td>
-                        <td class="py-2 px-2.5 text-right">
+                        <td data-label="Harga beli kemasan" class="py-2 px-2.5 text-right">
                             <input type="number" step="500" min="0" value="${m.buyPrice}" onchange="updateMaterialInline('${m.code}', 'buyPrice', this.value)" class="w-24 text-right bg-amber-50 border border-amber-300 rounded-lg px-2 py-1 font-extrabold text-slate-900 tabular-nums">
                         </td>
-                        <td class="py-2 px-2.5 text-right">
+                        <td data-label="Isi kemasan" class="py-2 px-2.5 text-right">
                             <input type="number" step="any" min="0.1" value="${m.packQty}" onchange="updateMaterialInline('${m.code}', 'packQty', this.value)" class="w-20 text-right bg-slate-50 border border-slate-300 rounded-lg px-2 py-1 font-bold tabular-nums">
                         </td>
-                        <td class="py-2 px-2 text-center font-bold text-slate-700">${m.unit}</td>
-                        <td class="py-2 px-3 text-right font-extrabold text-emerald-700 tabular-nums">${fmtRpDec(uc)} / ${m.unit}</td>
-                        <td class="py-2 px-2.5 text-right">
+                        <td data-label="Satuan" class="py-2 px-2 text-center font-bold text-slate-700">${m.unit}</td>
+                        <td data-label="Harga satuan pakai" class="py-2 px-3 text-right font-extrabold text-emerald-700 tabular-nums">${fmtRpDec(uc)} / ${m.unit}</td>
+                        <td data-label="Par stock" class="py-2 px-2.5 text-right">
                             <input type="number" step="any" min="0" value="${m.parStock}" onchange="updateMaterialInline('${m.code}', 'parStock', this.value)" class="w-20 text-right bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 font-semibold tabular-nums">
                         </td>
                     </tr>
@@ -1928,162 +1861,80 @@ function switchArea(a){area=a;query.value=&#x27;&#x27;;filter.selectedIndex=0;ms
         // =========================================================================
         // 11. GOOGLE SHEETS SYNC, GITHUB DOWNLOAD & SETUP MODAL
         // =========================================================================
-        function updateDbStatusBadge() {
-            const url = getGsUrl();
-            const btn = document.getElementById('db-status-btn');
-            const dot = document.getElementById('db-status-dot');
-            const label = document.getElementById('db-status-label');
-
-            if (url) {
-                btn.className = 'px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-900 transition cursor-pointer flex items-center gap-1.5';
-                dot.textContent = '🟢';
-                label.textContent = 'Google Sheets Connected';
-            } else {
-                btn.className = 'px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-bold text-amber-900 transition cursor-pointer flex items-center gap-1.5';
-                dot.textContent = '🟡';
-                label.textContent = 'Mode Lokal (Klik Setup DB)';
+        let portalReady = false;
+        let pendingSave = Promise.resolve();
+        function statusApi(text) {
+            const badge = document.getElementById('db-status-label');
+            badge.textContent = text;
+            badge.style.color = text.startsWith('Google Sheets') ? '#067454' : '';
+            badge.style.background = text.startsWith('Google Sheets') ? '#e5f8ef' : '';
+        }
+        async function apiCall(params = {}, payload) {
+            const url = new URL(API_URL);
+            Object.entries(params).forEach(([key,value]) => url.searchParams.set(key,value));
+            const options = {cache:'no-store'};
+            if (payload) {
+                options.method = 'POST';
+                options.headers = {'Content-Type':'text/plain;charset=utf-8'};
+                options.body = JSON.stringify(payload);
             }
+            const response = await fetch(url, options);
+            if (!response.ok) throw Error('HTTP ' + response.status);
+            const result = await response.json();
+            if (!['success','ok'].includes(result.status)) throw Error(result.message || 'Respons API tidak valid');
+            return result;
         }
-
-        function openSetupModal() {
-            document.getElementById('gs-webapp-url').value = getGsUrl();
-            const m = document.getElementById('setup-modal');
-            m.classList.remove('hidden');
-            m.classList.add('flex');
-        }
-
-        function closeSetupModal() {
-            const m = document.getElementById('setup-modal');
-            m.classList.add('hidden');
-            m.classList.remove('flex');
-        }
-
-        async function copyCodeGsScript() {
+        async function syncNow() {
+            await pendingSave;
+            portalReady = false;
+            statusApi('Memuat database…');
             try {
-                const response = await fetch('./apps-script/Code.gs');
-                if (!response.ok) throw Error();
-                await navigator.clipboard.writeText(await response.text());
-                showToast('Code.gs siap ditempel di Apps Script.', 'success');
-            } catch {
-                showToast('Buka apps-script/Code.gs di repository untuk menyalin kode.', 'info');
-            }
-        }
-
-        async function saveAndPullGoogleSheets() {
-            const url = (document.getElementById('gs-webapp-url').value || '').trim();
-            if (!url.startsWith('https://script.google.com/')) {
-                showToast('Masukkan Web App URL Google Apps Script yang valid (https://script.google.com/...).', 'danger');
-                return;
-            }
-            localStorage.setItem(GS_URL_KEY, url);
-            updateDbStatusBadge();
-            showToast('Menghubungkan & menarik data dari Google Sheets...', 'info');
-
-            try {
-                const resp = await fetch(url);
-                const json = await resp.json();
-                if (json && json.status === 'ok' && json.data && Array.isArray(json.data.materials)) {
-                    appState.materials = json.data.materials;
-                    appState.wips = json.data.wips || appState.wips;
-                    appState.menus = json.data.menus || appState.menus;
-                    appState.physicalStocks = json.data.physicalStocks || appState.physicalStocks;
-                    appState.logs = json.data.logs || appState.logs;
-                    loadMenuToDraft(appState.menus[0]?.code || 'RVSB06', false);
+                const {data} = await apiCall();
+                if (data) {
+                    if (!['materials','menus','logs','wips'].every(k=>Array.isArray(data[k]))) throw Error('Format data portal tidak cocok');
+                    Object.assign(appState, {materials:data.materials,menus:data.menus,wips:data.wips,logs:data.logs,physicalStocks:data.physicalStocks || {}});
+                    loadMenuToDraft(data.menus[0]?.code || 'RVSB06', false);
                     persistState();
-                    renderAll();
-                    showToast('Berhasil menarik data terbaru dari Google Sheets!', 'success');
-                } else {
-                    showToast('Koneksi sukses! Sheet masih kosong, klik "Push Semua Data ke Sheet" untuk mengisi.', 'info');
                 }
-            } catch (err) {
-                showToast('URL tersimpan. Jika sheet baru pertama kali dipakai, klik "Push Semua Data ke Sheet".', 'info');
-            }
+                portalReady = true;
+                statusApi(data ? 'Google Sheets terhubung' : 'Terhubung · snapshot awal kosong');
+                renderAll();
+            } catch (err) {statusApi('Gagal memuat API · data lokal');}
         }
-
-        async function pushAllToGoogleSheets(silent = false) {
-            const url = getGsUrl() || (document.getElementById('gs-webapp-url')?.value || '').trim();
-            if (!url) {
-                if (!silent) showToast('Isi Web App URL Google Sheets terlebih dahulu.', 'danger');
-                return;
-            }
-            localStorage.setItem(GS_URL_KEY, url);
-            updateDbStatusBadge();
-
-            const payload = {
-                action: 'SYNC_ALL',
-                data: {
-                    materials: appState.materials,
-                    wips: appState.wips,
-                    menus: appState.menus,
-                    physicalStocks: appState.physicalStocks,
-                    logs: appState.logs
-                }
-            };
-
-            try {
-                await fetch(url, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(payload)
-                });
-                if (!silent) showToast('Permintaan sinkronisasi dikirim. Cek tab Portal_State untuk konfirmasi.', 'success');
-            } catch (err) {
-                if (!silent) showToast('Gagal mengirim ke Google Sheets. Periksa koneksi internet & izin Web App.', 'danger');
-            }
-        }
-
         function autoPushIfConnected() {
-            if (getGsUrl()) {
-                pushAllToGoogleSheets(true);
-            }
+            if (!portalReady) {showToast('Tersimpan lokal. API belum terhubung.', 'info'); return;}
+            const {materials,wips,menus,physicalStocks,logs} = appState;
+            const payload = JSON.parse(JSON.stringify({action:'SYNC_ALL',data:{materials,wips,menus,physicalStocks,logs}}));
+            pendingSave = pendingSave.then(async ()=>{
+                try {await apiCall({},payload); statusApi('Google Sheets tersimpan');}
+                catch {statusApi('Gagal menyimpan ke API · data lokal');}
+            });
         }
-
-        function syncNow() {
-            const url = getGsUrl();
-            if (!url) {
-                openSetupModal();
-                showToast('Hubungkan Web App URL Google Sheets untuk sync cloud.', 'info');
-                return;
-            }
-            pushAllToGoogleSheets(false);
+        function setDrawer(open) {
+            document.body.classList.toggle('drawer',open);
+            const toggle = document.getElementById('menu-toggle');
+            toggle.setAttribute('aria-expanded',String(open));
+            document.getElementById('veil').hidden = !open;
+            for (const id of ['bar','workspace']) document.getElementById(id).inert = open;
+            if (open) document.querySelector('#side [aria-current]')?.focus();
+            else if (toggle.offsetWidth) toggle.focus();
         }
-
-        function disconnectGoogleSheets() {
-            localStorage.removeItem(GS_URL_KEY);
-            document.getElementById('gs-webapp-url').value = '';
-            updateDbStatusBadge();
-            showToast('Koneksi Google Sheets diputus (kembali ke Mode Lokal).', 'info');
-        }
-
-        function downloadHtmlFile() {
-            const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'index.html';
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('File index.html berhasil diunduh! Siap di-upload ke GitHub.', 'success');
-        }
-
-        // =========================================================================
-        // 12. NAVIGATION & TOAST HELPERS
-        // =========================================================================
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && document.body.classList.contains('drawer')) setDrawer(false);
+        });
+        matchMedia('(max-width:900px)').addEventListener('change', () => setDrawer(false));
         function switchTab(tabId) {
             appState.activeTab = tabId;
             ['closing', 'racik', 'opname', 'rekap', 'master'].forEach(id => {
                 const view = document.getElementById('view-' + id);
                 const btn = document.getElementById('tab-' + id);
+                view.classList.toggle('hidden', id !== tabId);
                 if (id === tabId) {
-                    view.classList.remove('hidden');
-                    btn.className = 'tab-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-900 text-white transition cursor-pointer flex items-center justify-center gap-2';
-                } else {
-                    view.classList.add('hidden');
-                    btn.className = 'tab-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer flex items-center justify-center gap-2';
-                }
+                    btn.setAttribute('aria-current','page');
+                    document.getElementById('page-title').textContent = btn.textContent.trim();
+                } else btn.removeAttribute('aria-current');
             });
+            if (document.body.classList.contains('drawer')) setDrawer(false);
             renderAll();
         }
 
@@ -2101,7 +1952,7 @@ function switchArea(a){area=a;query.value=&#x27;&#x27;;filter.selectedIndex=0;ms
         }
 
         function renderAll() {
-            updateDbStatusBadge();
+
             if (appState.activeTab === 'racik') renderRacikView();
             if (appState.activeTab === 'opname') renderOpnameView();
             if (appState.activeTab === 'rekap') renderRekapView();
@@ -2114,7 +1965,8 @@ function switchArea(a){area=a;query.value=&#x27;&#x27;;filter.selectedIndex=0;ms
 
         window.onload = function () {
             loadAppState();
-            switchTab('closing');
+            switchTab('master');
+            syncNow();
         };
     </script>
 </body>

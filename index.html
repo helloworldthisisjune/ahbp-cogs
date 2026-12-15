@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AHBP COGS &amp; Opname — Simple Pick &amp; Choose Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        if (window.tailwind) tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .hidden {display:none!important} .tabular-nums { font-variant-numeric: tabular-nums; }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased">
+
+    <!-- Toast Notification -->
+    <div id="toast-box" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. TOP NAVIGATION BAR (SEDERHANA & JELAS)                             -->
+    <!-- ===================================================================== -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-slate-900 text-amber-400 font-extrabold text-lg flex items-center justify-center shrink-0 shadow-xs">
+                    A
+                </div>
+                <div class="min-w-0">
+                    <div class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">
+                        AHBP COGS &amp; Opname
+                    </div>
+                    <div class="text-[11px] text-slate-500 truncate hidden sm:block">
+                        Simple Pick &amp; Choose Calculator + Google Sheets Sync
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right DB Status & Sync Controls -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="openSetupModal()" id="db-status-btn" class="px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-bold text-amber-900 transition cursor-pointer flex items-center gap-1.5">
+                    <span id="db-status-dot">🟡</span>
+                    <span id="db-status-label">Mode Lokal (Klik Setup DB)</span>
+                </button>
+                <button onclick="syncNow()" id="sync-now-btn" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Sync Sekarang</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- 2. 4 TAB NAVIGASI UTAMA (BESAR & MUDAH DIKLIK)                        -->
+    <!-- ===================================================================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+        <nav class="grid grid-cols-2 lg:grid-cols-5 gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-2xs">
+            <button id="tab-closing" onclick="switchTab('closing')" class="tab-btn">Opname Harian</button>
+            <button onclick="switchTab('racik')" id="tab-racik" class="tab-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-900 text-white transition cursor-pointer flex items-center justify-center gap-2">
+                <i data-lucide="wand-2" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                <span>1. Racik COGS (Pick &amp; Choose)</span>
+            </button>
+            <button onclick="switchTab('opname')" id="tab-opname" class="tab-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer flex items-center justify-center gap-2">
+                <i data-lucide="clipboard-check" class="w-4 h-4 shrink-0"></i>
+                <span>2. Penjualan &amp; Stock Opname</span>
+            </button>
+            <button onclick="switchTab('rekap')" id="tab-rekap" class="tab-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer flex items-center justify-center gap-2">
+                <i data-lucide="table-2" class="w-4 h-4 shrink-0"></i>
+                <span>3. Rekap Semua Menu</span>
+            </button>
+            <button onclick="switchTab('master')" id="tab-master" class="tab-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer flex items-center justify-center gap-2">
+                <i data-lucide="database" class="w-4 h-4 shrink-0"></i>
+                <span>4. Master Bahan &amp; WIP</span>
+            </button>
+        </nav>
+<section id="view-closing" class="hidden bg-white rounded-2xl p-4"><iframe title="Opname harian Reverse Café" style="width:100%;height:85vh;border:0" srcdoc="&lt;!doctype html&gt;&lt;html lang=id&gt;&lt;meta charset=utf-8&gt;&lt;meta name=viewport content=&quot;width=device-width, initial-scale=1&quot;&gt;&lt;title&gt;Stock Opname · AHBP Portal&lt;/title&gt;&lt;style&gt;
+*{box-sizing:border-box}body{margin:0;font:15px Inter,system-ui,sans-serif;background:#f4f7fa;color:#121d31}aside{position:fixed;inset:0 auto 0 0;width:230px;background:#101d32;color:white;padding:28px 19px}aside strong{display:block;font-size:20px}aside small{color:#aab7ca}.logo{float:left;background:#ffac24;color:#102039;border-radius:13px;font-size:25px;font-weight:800;padding:7px 14px;margin-right:11px}nav{clear:both;padding-top:52px}nav div{padding:16px;color:#acb9cd}nav b{display:block;background:#493725;color:#ffba40;border-radius:10px;padding:16px;border:1px solid #74512a}main{margin-left:230px}header{background:white;border-bottom:1px solid #e2e7eb;padding:20px 4%;display:flex;justify-content:space-between;align-items:center}small,p,label{color:#667487}section{max-width:1340px;margin:auto;padding:30px 4%}h1{font-size:36px;letter-spacing:-1.5px;margin:5px 0}h2{font-size:20px;margin:0}p{margin:8px 0 20px}.top,.tools,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0}.card,article{background:white;border:1px solid #dfe5eb;border-radius:17px;padding:21px}.card span{display:block;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}.card b{font-size:32px}.dark{background:#13223a;color:white}.dark span{color:#ffbc4f}button,input,select{font:inherit;padding:9px 12px;border:1px solid #ccd5de;border-radius:8px;background:white;color:inherit}button{cursor:pointer;font-weight:650}.active,#save{background:#ffae23;border-color:#ffae23;color:#151e30}.tools{margin:17px 0}.scroll{max-height:48vh;overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}th{position:sticky;top:0;background:#f3f6f9;font-size:12px;color:#556479}td,th{padding:10px;border-bottom:1px solid #e9edf0}td:first-child{font-weight:580}td input{width:94px}footer{padding-top:15px}#msg{color:#176851}.sub{font-size:13px}progress{width:100%;height:6px;accent-color:#f4a51f}@media(max-width:800px){aside{display:none}main{margin:0}section{padding:16px}.cards{gap:7px}.card,article{padding:13px}.card span{font-size:10px}h1{font-size:29px}td,th{padding:8px 4px}td input{width:67px}header{font-size:13px}.scroll{max-height:52vh}}
+aside,header{display:none}main{margin:0}section{padding:8px 0;background:white}.scroll{max-height:45vh}body{background:white}&lt;/style&gt;&lt;aside&gt;&lt;div class=logo&gt;A&lt;/div&gt;&lt;strong&gt;AHBP Portal&lt;/strong&gt;&lt;small&gt;Operasional outlet&lt;/small&gt;&lt;nav&gt;&lt;div&gt;Sales &amp; Target&lt;/div&gt;&lt;b&gt;▦　Stock Opname&lt;/b&gt;&lt;div&gt;Rekap &amp; Payroll&lt;/div&gt;&lt;div&gt;Jadwal Shift&lt;/div&gt;&lt;/nav&gt;&lt;/aside&gt;&lt;main&gt;&lt;header&gt;&lt;b&gt;AHBP Portal　 /　 Stock Opname&lt;/b&gt;&lt;span&gt;Reverse Café · Blok M&lt;/span&gt;&lt;/header&gt;&lt;section&gt;&lt;div class=top&gt;&lt;div&gt;&lt;h1&gt;Stock opname harian&lt;/h1&gt;&lt;p&gt;Hitung sisa bahan saat closing, lalu simpan hasilnya.&lt;/p&gt;&lt;/div&gt;&lt;label&gt;Tanggal opname&lt;br&gt;&lt;input id=day type=date min=2026-12-16 value=2026-12-16&gt;&lt;/label&gt;&lt;/div&gt;&lt;div class=top&gt;&lt;div&gt;&lt;button id=B&gt;Bar&lt;/button&gt; &lt;button id=K&gt;Kitchen&lt;/button&gt;&lt;/div&gt;&lt;small id=source&gt;&lt;/small&gt;&lt;/div&gt;&lt;div class=cards&gt;&lt;div class=card&gt;&lt;span&gt;Total bahan&lt;/span&gt;&lt;b id=total&gt;&lt;/b&gt;&lt;/div&gt;&lt;div class=card&gt;&lt;span&gt;Sudah dihitung&lt;/span&gt;&lt;b id=done&gt;&lt;/b&gt;&lt;progress id=progress&gt;&lt;/progress&gt;&lt;/div&gt;&lt;div class=&quot;card dark&quot;&gt;&lt;span&gt;Belum dihitung&lt;/span&gt;&lt;b id=left&gt;&lt;/b&gt;&lt;/div&gt;&lt;/div&gt;&lt;article&gt;&lt;h2&gt;Input stok fisik&lt;/h2&gt;&lt;p class=sub&gt;Isi 0 untuk stok habis. Kosongkan jika bahan belum dihitung.&lt;/p&gt;&lt;div class=tools&gt;&lt;input id=query type=search placeholder=&quot;Cari nama bahan…&quot; aria-label=&quot;Cari bahan&quot;&gt;&lt;select id=filter aria-label=&quot;Filter status&quot;&gt;&lt;option&gt;Semua bahan&lt;/option&gt;&lt;option&gt;Belum dihitung&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;div class=scroll&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Nama bahan&lt;/th&gt;&lt;th&gt;Referensi&lt;br&gt;15 Des&lt;/th&gt;&lt;th&gt;Stok fisik&lt;/th&gt;&lt;th&gt;Satuan&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody id=rows&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&lt;footer&gt;&lt;small id=msg aria-live=polite&gt;&lt;/small&gt;&lt;button id=save&gt;Simpan opname&lt;/button&gt;&lt;/footer&gt;&lt;/article&gt;&lt;/section&gt;&lt;/main&gt;&lt;script&gt;const bar=[[&quot;Beans Houseblend&quot;, &quot;gr&quot;, 5713], [&quot;Beans infused Lemon&quot;, &quot;gr&quot;, 2638], [&quot;Beans infused Honeydew&quot;, &quot;gr&quot;, 2095], [&quot;Beans infused leci&quot;, &quot;gr&quot;, 2345], [&quot;Beans infused peach&quot;, &quot;gr&quot;, 2362], [&quot;Beans infused blackcurrant&quot;, &quot;gr&quot;, 1971], [&quot;Beans infused Strawberry&quot;, &quot;gr&quot;, 2767], [&quot;Beans infused Mangga&quot;, &quot;gr&quot;, 2366], [&quot;Bubuk Creamer&quot;, &quot;gr&quot;, 2000], [&quot;Bubuk Coklat&quot;, &quot;gr&quot;, 430], [&quot;Bubuk Matcha&quot;, &quot;gr&quot;, 756], [&quot;Evaporasi&quot;, &quot;ml&quot;, 3868], [&quot;Susu Full Cream&quot;, &quot;ml&quot;, 36975], [&quot;Yogurt&quot;, &quot;ml&quot;, 1294], [&quot;Flavour Butterscout&quot;, &quot;ml&quot;, 2523], [&quot;Flavour Palm Sugar&quot;, &quot;ml&quot;, 1629], [&quot;Flavour Lecy&quot;, &quot;ml&quot;, 2053], [&quot;Syrup Orange Tropicana&quot;, &quot;ml&quot;, 617], [&quot;Chi Sparkling Peach&quot;, &quot;ml&quot;, 1420], [&quot;Whiping Cream&quot;, &quot;ml&quot;, 5992], [&quot;Buah Lecy&quot;, &quot;gr&quot;, 635], [&quot;Buah Lemon&quot;, &quot;pcs&quot;, 13], [&quot;Buah Jeruk&quot;, &quot;pcs&quot;, 3], [&quot;Buah Pisang&quot;, &quot;gr&quot;, 765], [&quot;Buah Strawberry&quot;, &quot;gr&quot;, 1015], [&quot;Tea Dandang&quot;, &quot;gr&quot;, 400], [&quot;Tea Tong Ji&quot;, &quot;gr&quot;, 450], [&quot;Tea Cap Botol&quot;, &quot;gr&quot;, 320], [&quot;Stetes Sugar&quot;, &quot;btl&quot;, 3], [&quot;Preparation CB Leci&quot;, &quot;ml&quot;, 5000], [&quot;Preparation CB Lemon&quot;, &quot;ml&quot;, 4500], [&quot;Preparation CB Peach&quot;, &quot;ml&quot;, 1000], [&quot;Preparation CB Blackcurrant&quot;, &quot;ml&quot;, 3200], [&quot;Preparation CB Melon&quot;, &quot;ml&quot;, 1300], [&quot;Preparation CB Strawberry&quot;, &quot;ml&quot;, 2100], [&quot;Preparation CB Mangga&quot;, &quot;ml&quot;, 600], [&quot;Preparation Creamer&quot;, &quot;ml&quot;, 1000], [&quot;Preparation SKM&quot;, &quot;ml&quot;, 200], [&quot;Preparation Tea Jasmine&quot;, &quot;gr&quot;, 190], [&quot;Cup Cold&quot;, &quot;pcs&quot;, 898], [&quot;Cup Hot&quot;, &quot;pcs&quot;, 351], [&quot;Sour Lemon&quot;, &quot;ml&quot;, 5050], [&quot;Cuka Apel&quot;, &quot;ml&quot;, 11948], [&quot;Saktea Jasmine&quot;, &quot;pcs&quot;, 110], [&quot;Saktea Mangga&quot;, &quot;pcs&quot;, 103], [&quot;Saktea Scarlett&quot;, &quot;pcs&quot;, 10], [&quot;Saktea Goodnight&quot;, &quot;pcs&quot;, 8], [&quot;Saktea Berry&quot;, &quot;pcs&quot;, 70], [&quot;Saktea Mint cream&quot;, &quot;pcs&quot;, null], [&quot;Saktea Morning&quot;, &quot;pcs&quot;, 24], [&quot;Saktea Tropical&quot;, &quot;pcs&quot;, 10], [&quot;Saktea Garden&quot;, &quot;pcs&quot;, 3]]&lt;/script&gt;&lt;script&gt;
+const kitchen=[[&#x27;Patty Redville&#x27;,&#x27;pcs&#x27;,null],[&#x27;Bun burger&#x27;,&#x27;pcs&#x27;,null],[&#x27;Daging sapi&#x27;,&#x27;gr&#x27;,null],[&#x27;Keju slice&#x27;,&#x27;pcs&#x27;,null],[&#x27;Saus burger&#x27;,&#x27;gr&#x27;,null]];
+let area=&#x27;Bar&#x27;,date=day.value,drafts={};function key(){return &#x27;reverse-opname-v1/&#x27;+area+&#x27;/&#x27;+date}function list(){return area===&#x27;Bar&#x27;?bar:kitchen}function data(){if(!drafts[key()]){try{drafts[key()]=JSON.parse(localStorage.getItem(key()))||{}}catch{drafts[key()]={}}}return drafts[key()]}
+function stats(){let n=Object.keys(data()).length;total.textContent=list().length;done.textContent=n;left.textContent=list().length-n;progress.max=list().length;progress.value=n}
+function render(){B.classList.toggle(&#x27;active&#x27;,area===&#x27;Bar&#x27;);K.classList.toggle(&#x27;active&#x27;,area===&#x27;Kitchen&#x27;);source.textContent=area===&#x27;Bar&#x27;?&#x27;Referensi PDF · 15 Desember 2026&#x27;:&#x27;Contoh bahan kitchen · simulasi&#x27;;rows.replaceChildren();list().forEach(([name,unit,ref],i)=&gt;{if(!name.toLowerCase().includes(query.value.toLowerCase())||(filter.selectedIndex&amp;&amp;data()[i]!==undefined))return;let tr=rows.insertRow();tr.insertCell().textContent=name;tr.insertCell().textContent=ref==null?&#x27;—&#x27;:ref.toLocaleString(&#x27;id-ID&#x27;);let input=document.createElement(&#x27;input&#x27;);input.type=&#x27;number&#x27;;input.step=[&#x27;pcs&#x27;,&#x27;btl&#x27;].includes(unit)?&#x27;1&#x27;:&#x27;any&#x27;;input.min=&#x27;0&#x27;;input.placeholder=&#x27;Isi&#x27;;input.setAttribute(&#x27;aria-label&#x27;,&#x27;Stok fisik &#x27;+name);input.value=data()[i]??&#x27;&#x27;;tr.insertCell().append(input);tr.insertCell().textContent=unit;input.oninput=()=&gt;{if(input.value===&#x27;&#x27;||!input.validity.valid)delete data()[i];else data()[i]=Number(input.value);stats();msg.textContent=&#x27;Perubahan belum disimpan&#x27;};input.onchange=()=&gt;{if(filter.selectedIndex&amp;&amp;input.validity.valid)render()}});if(!rows.children.length)rows.insertRow().insertCell().textContent=&#x27;Tidak ada bahan yang cocok.&#x27;;stats()}
+function switchArea(a){area=a;query.value=&#x27;&#x27;;filter.selectedIndex=0;msg.textContent=&#x27;&#x27;;render()}B.onclick=()=&gt;switchArea(&#x27;Bar&#x27;);K.onclick=()=&gt;switchArea(&#x27;Kitchen&#x27;);day.onchange=()=&gt;{if(!day.value||!day.validity.valid){day.value=date;return}date=day.value;switchArea(area)};query.oninput=filter.onchange=render;save.onclick=()=&gt;{let bad=rows.querySelector(&#x27;input:invalid&#x27;);if(bad){bad.reportValidity();return}try{localStorage.setItem(key(),JSON.stringify(data()));msg.textContent=done.textContent+&#x27; bahan tersimpan di browser ini.&#x27;}catch{msg.textContent=&#x27;Penyimpanan browser tidak tersedia.&#x27;}};render()
+&lt;/script&gt;&lt;/html&gt;
+"></iframe></section>
+
+        <!-- =================================================================== -->
+        <!-- TAB 1: RACIK COGS (PICK & CHOOSE)                                   -->
+        <!-- =================================================================== -->
+        <section id="view-racik" class="space-y-4">
+            <!-- Toolbar Atas -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex-1 flex flex-col sm:flex-row sm:items-center gap-2">
+                    <label class="text-xs font-extrabold text-slate-600 shrink-0">Pilih Menu:</label>
+                    <select id="racik-menu-select" onchange="loadMenuToDraft(this.value)" class="w-full sm:max-w-md bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer">
+                        <!-- Rendered by JS -->
+                    </select>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="startNewMenuDraft()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition cursor-pointer flex items-center gap-1.5">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>+ Menu Baru</span>
+                    </button>
+                    <button onclick="duplicateDraftMenu()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition cursor-pointer flex items-center gap-1.5">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        <span>Duplikat</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2 Kolom Bersih: Kiri 60% (7/12) & Kanan 40% (5/12) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <!-- KOLOM KIRI: FORM & PICK-AND-CHOOSE BAHAN -->
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pb-4 border-b border-slate-100">
+                        <div class="sm:col-span-6">
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Nama Menu</label>
+                            <input type="text" id="draft-name" oninput="syncDraftFields()" placeholder="Contoh: Es Kopi Susu Gula Aren" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Kategori</label>
+                            <select id="draft-cat" onchange="onDraftCategoryChange(this.value)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer">
+                                <option value="Beverage">Beverage</option>
+                                <option value="Food">Food</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Kode SKU</label>
+                            <input type="text" id="draft-code" oninput="syncDraftFields()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-mono font-bold uppercase text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                        </div>
+                    </div>
+
+                    <!-- Tabel Pick & Choose Komposisi -->
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-sm font-extrabold text-slate-900">Komposisi Bahan (Pick &amp; Choose)</h2>
+                            <span class="text-[11px] text-slate-500">Pilih bahan/WIP &rarr; harga terisi otomatis</span>
+                        </div>
+
+                        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                            <table class="w-full text-left border-collapse">
+                                <thead class="bg-slate-100 text-slate-600 text-[10px] font-extrabold uppercase tracking-wider border-b border-slate-200">
+                                    <tr>
+                                        <th class="py-2.5 px-3 min-w-[200px]">Bahan Baku / Resep WIP</th>
+                                        <th class="py-2.5 px-2 text-center">Kode</th>
+                                        <th class="py-2.5 px-2 text-right">Harga Satuan</th>
+                                        <th class="py-2.5 px-2 text-center">Takaran (Qty)</th>
+                                        <th class="py-2.5 px-3 text-right">Subtotal (Rp)</th>
+                                        <th class="py-2.5 px-2 text-center w-9"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="draft-bom-tbody" class="divide-y divide-slate-100 text-xs">
+                                    <!-- Rendered by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <button onclick="addDraftBomRow()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-xs transition cursor-pointer flex items-center justify-center gap-1.5">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>+ Tambah Bahan / WIP</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KOLOM KANAN: RINGKASAN HARGA & PROFIT (STICKY CARD) -->
+                <div class="lg:col-span-5 lg:sticky lg:top-20 bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h3 class="text-base font-extrabold text-slate-900">Ringkasan Harga &amp; Profit</h3>
+                        <span class="text-[11px] font-mono font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Auto-Hitung</span>
+                    </div>
+
+                    <div class="space-y-2.5 text-xs">
+                        <!-- HPP Bahan Murni -->
+                        <div class="flex items-center justify-between py-2 px-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                            <span class="font-semibold text-slate-600">HPP Bahan Murni</span>
+                            <span id="res-base-hpp" class="text-sm font-extrabold text-slate-900 tabular-nums">Rp 0</span>
+                        </div>
+
+                        <!-- Add Cost / Waste (%) -->
+                        <div class="flex items-center justify-between py-2 px-3 rounded-xl bg-slate-50 border border-slate-200/80 gap-2">
+                            <div>
+                                <div class="font-semibold text-slate-700">Add Cost / Waste (%)</div>
+                                <div id="res-add-cost-rp" class="text-[11px] font-bold text-slate-500 tabular-nums">+ Rp 0</div>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <input type="number" step="1" min="0" max="100" id="draft-add-cost" oninput="syncDraftPricing()" class="w-16 text-right bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-extrabold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                <span class="font-bold text-slate-600">%</span>
+                            </div>
+                        </div>
+
+                        <!-- Total COGS -->
+                        <div class="flex items-center justify-between py-3 px-4 rounded-xl bg-slate-900 text-white">
+                            <div>
+                                <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Total COGS (HPP + Add Cost)</div>
+                                <div class="text-[10px] text-slate-400">Modal bersih per 1 porsi</div>
+                            </div>
+                            <div id="res-total-cogs" class="text-xl font-extrabold text-white tabular-nums">Rp 0</div>
+                        </div>
+
+                        <!-- Target Food Cost (%) & Saran Harga -->
+                        <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-bold text-emerald-950">Target Food Cost (%)</span>
+                                <div class="flex items-center gap-1">
+                                    <input type="number" step="1" min="1" max="95" id="draft-target-fc" oninput="syncDraftPricing()" class="w-16 text-right bg-white border border-emerald-300 rounded-lg px-2 py-1 font-extrabold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <span class="font-bold text-emerald-900">%</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between pt-1 border-t border-emerald-200/70">
+                                <div>
+                                    <div class="text-[11px] text-emerald-800">Saran Harga Jual Minimal</div>
+                                    <div id="res-suggested-price" class="text-sm font-extrabold text-emerald-900 tabular-nums">Rp 0</div>
+                                </div>
+                                <button onclick="applySuggestedPrice()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition cursor-pointer">
+                                    Pakai Harga Ini
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Harga Jual Aktual (U.S.P Outlet) -->
+                        <div class="flex items-center justify-between py-2.5 px-3 rounded-xl bg-amber-50 border-2 border-amber-400 gap-2">
+                            <div>
+                                <div class="font-extrabold text-slate-900">Harga Jual Aktual</div>
+                                <div class="text-[10px] text-slate-500">U.S.P Outlet</div>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <span class="text-xs font-extrabold text-slate-600">Rp</span>
+                                <input type="number" step="500" min="0" id="draft-usp" oninput="syncDraftPricing()" class="w-28 text-right bg-white border border-amber-300 rounded-lg px-2.5 py-1.5 text-sm font-extrabold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            </div>
+                        </div>
+
+                        <!-- Kartu Hasil Akhir (Color-Coded) -->
+                        <div id="res-status-card" class="rounded-xl p-3.5 border space-y-2">
+                            <!-- Filled by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Preview Pemotongan Stok -->
+                    <div class="pt-2 border-t border-slate-100 space-y-1.5">
+                        <div class="text-[11px] font-extrabold text-slate-700 flex items-center justify-between">
+                            <span>Preview Potong Stok (Per 1 Porsi Terjual):</span>
+                            <span class="text-[10px] text-slate-400">Auto-pecah WIP</span>
+                        </div>
+                        <div id="res-stock-preview" class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 max-h-32 overflow-y-auto space-y-1 text-[11px]">
+                            <!-- Filled by JS -->
+                        </div>
+                    </div>
+
+                    <button onclick="saveDraftMenu()" class="w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow-sm transition cursor-pointer flex items-center justify-center gap-2">
+                        <span>💾 Simpan Menu</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- TAB 2: PENJUALAN & STOCK OPNAME                                     -->
+        <!-- =================================================================== -->
+        <section id="view-opname" class="hidden space-y-5">
+            <!-- Bagian A: Input Penjualan Harian (Auto-Potong Stok) -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">Bagian A — Input Penjualan Harian (Auto-Potong Stok)</h2>
+                        <p class="text-xs text-slate-500">Pilih menu terjual &rarr; tambah ke list &rarr; proses untuk memotong stok bahan baku mentah (termasuk komponen di dalam WIP).</p>
+                    </div>
+                    <div class="text-xs font-bold bg-slate-100 text-slate-700 px-3 py-1.5 rounded-xl">
+                        Total Item di List: <span id="sales-cart-count" class="text-slate-900">0</span>
+                    </div>
+                </div>
+
+                <!-- Bar Input Menu + Qty -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <div class="sm:col-span-7">
+                        <select id="pos-select-menu" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold text-slate-900">
+                            <!-- Filled by JS -->
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <input type="number" id="pos-input-qty" value="1" min="1" placeholder="Porsi" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-extrabold text-center text-slate-900 tabular-nums">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <button onclick="addToSalesCart()" class="w-full h-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold transition cursor-pointer">
+                            + Tambah ke List Penjualan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- List Penjualan Sementara -->
+                <div id="sales-cart-list" class="space-y-1.5">
+                    <!-- Filled by JS -->
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <div class="text-xs text-slate-600">
+                        Estimasi Omzet List: <strong id="sales-cart-omzet" class="text-sm text-emerald-700 tabular-nums">Rp 0</strong>
+                    </div>
+                    <button onclick="processSalesDeduction()" class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-extrabold shadow-xs transition cursor-pointer flex items-center gap-2">
+                        <i data-lucide="zap" class="w-4 h-4"></i>
+                        <span>Proses Penjualan &amp; Potong Stok Otomatis</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bagian B: Tabel Stock Opname Fisik -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">Bagian B — Tabel Stock Opname Fisik</h2>
+                        <p class="text-xs text-slate-500">Isi kolom <strong>Stok Fisik</strong> sesuai hitungan gudang/bar untuk melihat selisih qty &amp; rupiah.</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                            <button onclick="setOpnameFilter('ALL')" data-ofilt="ALL" class="opname-filt-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-2xs cursor-pointer">Semua</button>
+                            <button onclick="setOpnameFilter('LOW')" data-ofilt="LOW" class="opname-filt-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer">⚠️ Perlu Order</button>
+                            <button onclick="setOpnameFilter('DIFF')" data-ofilt="DIFF" class="opname-filt-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer">Ada Selisih</button>
+                        </div>
+                        <input type="text" id="opname-search" oninput="renderOpnameView()" placeholder="Cari bahan..." class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-xl">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-slate-100 text-slate-600 text-[10px] font-extrabold uppercase tracking-wider border-b border-slate-200">
+                            <tr>
+                                <th class="py-2.5 px-3">Bahan Baku</th>
+                                <th class="py-2.5 px-2 text-center">Satuan</th>
+                                <th class="py-2.5 px-3 text-right">Stok Sistem</th>
+                                <th class="py-2.5 px-3 text-right">Stok Fisik (Input)</th>
+                                <th class="py-2.5 px-3 text-right">Selisih Qty</th>
+                                <th class="py-2.5 px-3 text-right">Selisih Rupiah</th>
+                                <th class="py-2.5 px-3 text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="opname-tbody" class="divide-y divide-slate-100 text-xs">
+                            <!-- Filled by JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                    <div id="opname-summary-text" class="text-xs text-slate-600"></div>
+                    <button onclick="saveOpnameAndSync()" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-xs transition cursor-pointer">
+                        Simpan Hasil Opname &amp; Sync Sheet
+                    </button>
+                </div>
+            </div>
+
+            <!-- Riwayat Log Transaksi -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-2.5">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Log Aktivitas Terbaru</h3>
+                <div id="opname-logs-list" class="space-y-1.5 max-h-40 overflow-y-auto text-xs"></div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- TAB 3: REKAP SEMUA MENU                                             -->
+        <!-- =================================================================== -->
+        <section id="view-rekap" class="hidden space-y-4">
+            <!-- 4 Kartu KPI -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+                    <div class="text-[11px] font-bold text-slate-500">Total Menu</div>
+                    <div id="rekap-kpi-total" class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">0</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+                    <div class="text-[11px] font-bold text-slate-500">Rata-rata Food Cost %</div>
+                    <div id="rekap-kpi-avgfc" class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">0%</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+                    <div class="text-[11px] font-bold text-emerald-700">Menu Aman Target</div>
+                    <div id="rekap-kpi-aman" class="text-2xl font-extrabold text-emerald-600 mt-1 tabular-nums">0</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+                    <div class="text-[11px] font-bold text-rose-700">Menu Over Target</div>
+                    <div id="rekap-kpi-over" class="text-2xl font-extrabold text-rose-600 mt-1 tabular-nums">0</div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                        <button onclick="setRekapFilter('ALL')" data-rk="ALL" class="rekap-filt-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-2xs cursor-pointer">Semua</button>
+                        <button onclick="setRekapFilter('Beverage')" data-rk="Beverage" class="rekap-filt-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer">Beverage</button>
+                        <button onclick="setRekapFilter('Food')" data-rk="Food" class="rekap-filt-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer">Food</button>
+                        <button onclick="setRekapFilter('OVER')" data-rk="OVER" class="rekap-filt-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer">⚠️ Over Target</button>
+                    </div>
+                    <input type="text" id="rekap-search" oninput="renderRekapView()" placeholder="Cari kode atau nama menu..." class="px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl w-full sm:w-64">
+                </div>
+
+                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-slate-100 text-slate-600 text-[10px] font-extrabold uppercase tracking-wider border-b border-slate-200">
+                            <tr>
+                                <th class="py-2.5 px-3">Kode</th>
+                                <th class="py-2.5 px-3">Nama Menu</th>
+                                <th class="py-2.5 px-2.5">Kategori</th>
+                                <th class="py-2.5 px-2.5 text-right">Base HPP</th>
+                                <th class="py-2.5 px-2.5 text-right">Total COGS</th>
+                                <th class="py-2.5 px-2.5 text-right">Harga Jual (Edit)</th>
+                                <th class="py-2.5 px-2 text-center">Target FC%</th>
+                                <th class="py-2.5 px-2 text-center">Actual FC%</th>
+                                <th class="py-2.5 px-2.5 text-right">Profit/Porsi</th>
+                                <th class="py-2.5 px-2.5 text-center">Status</th>
+                                <th class="py-2.5 px-3 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rekap-tbody" class="divide-y divide-slate-100 text-xs">
+                            <!-- Filled by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- TAB 4: MASTER BAHAN & WIP                                           -->
+        <!-- =================================================================== -->
+        <section id="view-master" class="hidden space-y-4">
+            <!-- Sub-pilihan simpel -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-200 shadow-2xs">
+                <div class="flex items-center gap-2">
+                    <button onclick="switchMasterSub('BB')" id="sub-bb-btn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white cursor-pointer">
+                        📦 Daftar Bahan Baku (Supplier)
+                    </button>
+                    <button onclick="switchMasterSub('WIP')" id="sub-wip-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">
+                        🧪 Resep Setengah Jadi (WIP)
+                    </button>
+                </div>
+                <span class="text-[11px] text-slate-500">Perubahan harga langsung memperbarui semua WIP &amp; Menu secara real-time</span>
+            </div>
+
+            <!-- SUB-VIEW A: DAFTAR BAHAN BAKU -->
+            <div id="master-bb-panel" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <input type="text" id="master-bb-search" oninput="renderMasterBB()" placeholder="Cari kode BB atau nama bahan..." class="px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl w-full sm:w-72">
+                    <button onclick="toggleNewBBForm()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">
+                        + Tambah Bahan Baru
+                    </button>
+                </div>
+
+                <!-- Form Cepat Tambah Bahan Baru (Collapsible) -->
+                <div id="new-bb-form" class="hidden bg-emerald-50/60 border border-emerald-200 rounded-xl p-4 space-y-3">
+                    <div class="text-xs font-extrabold text-emerald-950">Tambah Bahan Baku Baru</div>
+                    <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5 text-xs">
+                        <div class="col-span-2">
+                            <label class="block text-[10px] font-bold text-slate-600 mb-1">Nama Bahan</label>
+                            <input type="text" id="new-bb-name" placeholder="Contoh: Oat Milk 1L" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 mb-1">Kategori</label>
+                            <select id="new-bb-cat" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-2 font-semibold">
+                                <option value="Dairy & Bar">Dairy &amp; Bar</option>
+                                <option value="Coffee & Syrup">Coffee &amp; Syrup</option>
+                                <option value="Kitchen & Protein">Kitchen &amp; Protein</option>
+                                <option value="Dry & Bumbu">Dry &amp; Bumbu</option>
+                                <option value="Packaging">Packaging</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 mb-1">Harga Beli (Rp)</label>
+                            <input type="number" id="new-bb-price" value="38000" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 font-bold tabular-nums">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 mb-1">Isi Kemasan</label>
+                            <input type="number" id="new-bb-pack" value="1000" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 font-bold tabular-nums">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 mb-1">Satuan &amp; Par</label>
+                            <div class="flex gap-1">
+                                <select id="new-bb-unit" class="w-1/2 bg-white border border-slate-300 rounded-lg px-1.5 py-2 font-bold">
+                                    <option value="ml">ml</option>
+                                    <option value="gr">gr</option>
+                                    <option value="pcs">pcs</option>
+                                </select>
+                                <input type="number" id="new-bb-par" value="1000" title="Par Stock" class="w-1/2 bg-white border border-slate-300 rounded-lg px-2 py-2 font-bold tabular-nums">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button onclick="toggleNewBBForm()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-600 cursor-pointer">Batal</button>
+                        <button onclick="addNewRawMaterial()" class="px-4 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-extrabold cursor-pointer">Simpan Bahan</button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-slate-100 text-slate-600 text-[10px] font-extrabold uppercase tracking-wider border-b border-slate-200">
+                            <tr>
+                                <th class="py-2.5 px-3">Kode</th>
+                                <th class="py-2.5 px-3">Nama Bahan</th>
+                                <th class="py-2.5 px-2.5">Kategori</th>
+                                <th class="py-2.5 px-2.5 text-right">Harga Beli Kemasan</th>
+                                <th class="py-2.5 px-2.5 text-right">Isi Kemasan</th>
+                                <th class="py-2.5 px-2 text-center">Satuan</th>
+                                <th class="py-2.5 px-3 text-right">Harga Satuan Pakai</th>
+                                <th class="py-2.5 px-2.5 text-right">Par Stock</th>
+                            </tr>
+                        </thead>
+                        <tbody id="master-bb-tbody" class="divide-y divide-slate-100 text-xs">
+                            <!-- Filled by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SUB-VIEW B: RESEP SETENGAH JADI (WIP) -->
+            <div id="master-wip-panel" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <!-- Daftar WIP -->
+                <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-extrabold text-slate-900">Daftar Resep WIP</h3>
+                        <button onclick="addNewWip()" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-extrabold cursor-pointer">+ WIP Baru</button>
+                    </div>
+                    <div id="wip-list-cards" class="space-y-2"></div>
+                </div>
+
+                <!-- Editor WIP Terpilih -->
+                <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+                    <div id="wip-editor-top" class="grid grid-cols-1 sm:grid-cols-12 gap-3 pb-3 border-b border-slate-100"></div>
+
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-100 text-slate-600 text-[10px] font-extrabold uppercase tracking-wider border-b border-slate-200">
+                                <tr>
+                                    <th class="py-2 px-3">Bahan Baku</th>
+                                    <th class="py-2 px-2 text-right">Harga Satuan</th>
+                                    <th class="py-2 px-2 text-center">Takaran Batch</th>
+                                    <th class="py-2 px-3 text-right">Subtotal</th>
+                                    <th class="py-2 px-2 text-center w-9"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="wip-editor-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+                        </table>
+                    </div>
+
+                    <button onclick="addWipLine()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-extrabold cursor-pointer">
+                        + Tambah Bahan Baku ke WIP
+                    </button>
+
+                    <div id="wip-cost-banner" class="bg-slate-900 text-white rounded-xl p-4 flex flex-wrap items-center justify-between gap-3"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: SEARCHABLE PICK & CHOOSE DROPDOWN                              -->
+    <!-- ===================================================================== -->
+    <div id="picker-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <h3 class="text-sm font-extrabold text-slate-900">Pilih Bahan Baku atau Resep WIP</h3>
+                <button onclick="closePickerModal()" class="text-slate-400 hover:text-slate-700 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <input type="text" id="picker-search-input" oninput="renderPickerOptions()" placeholder="Ketik nama bahan, kopi, susu, ayam, atau WIP..." class="w-full px-3.5 py-2.5 text-xs font-semibold bg-amber-50/60 border-2 border-amber-400 rounded-xl focus:outline-none">
+            <div id="picker-options-list" class="max-h-80 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl"></div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: SETUP & DEPLOY (GOOGLE SHEETS + GITHUB + VERCEL)               -->
+    <!-- ===================================================================== -->
+    <div id="setup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Setup Database &amp; Deploy (3 Langkah Simpel)</h3>
+                    <p class="text-xs text-slate-500">Hubungkan ke Google Sheets + Upload GitHub + Live di Vercel</p>
+                </div>
+                <button onclick="closeSetupModal()" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <!-- LANGKAH 1: DATABASE GOOGLE SHEETS -->
+            <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="text-xs sm:text-sm font-extrabold text-emerald-950">1️⃣ Database Google Sheets (Apps Script Web App)</div>
+                    <button onclick="copyCodeGsScript()" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">
+                        📋 Copy Script Code.gs
+                    </button>
+                </div>
+                <p class="text-[11px] text-emerald-900 leading-relaxed">
+                    Buka database Reverse Café → Extensions → Apps Script. Tempel Code.gs, jalankan setupDatabase, lalu deploy sebagai Web app sesuai akses tim. Masukkan URL /exec di bawah.
+                </p>
+                <input type="url" id="gs-webapp-url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full bg-white border border-emerald-300 rounded-xl px-3.5 py-2.5 text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="saveAndPullGoogleSheets()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">
+                        Tes &amp; Tarik Data
+                    </button>
+                    <button onclick="pushAllToGoogleSheets()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer">
+                        Push Semua Data ke Sheet
+                    </button>
+                    <button onclick="disconnectGoogleSheets()" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-600 cursor-pointer">
+                        Putus Koneksi
+                    </button>
+                </div>
+            </div>
+
+            <!-- LANGKAH 2: GITHUB -->
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="text-xs sm:text-sm font-extrabold text-slate-900">2️⃣ Upload ke GitHub</div>
+                    <button onclick="downloadHtmlFile()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">
+                        ⬇️ Download index.html
+                    </button>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    1. Buat repository baru di <strong>github.com</strong> (misal: <code>ahbp-cogs-opname</code>).<br>
+                    2. Klik <strong>Add file &rarr; Upload files</strong> dan upload file <code>index.html</code> ini.
+                </p>
+            </div>
+
+            <!-- LANGKAH 3: VERCEL -->
+            <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-1.5">
+                <div class="text-xs sm:text-sm font-extrabold text-sky-950">3️⃣ Deploy Live di Vercel</div>
+                <p class="text-xs text-sky-900 leading-relaxed">
+                    1. Buka <strong>vercel.com</strong> &rarr; klik <strong>Add New Project</strong> &rarr; Import repository GitHub tadi.<br>
+                    2. Langsung klik <strong>Deploy</strong> (otomatis online di HP kasir/bar &amp; laptop tanpa setting tambahan).
+                </p>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                <button onclick="resetToDefaultData()" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">
+                    Reset ke Data Awal AHBP
+                </button>
+                <button onclick="closeSetupModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-xs font-bold text-slate-800 cursor-pointer">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. DATA AWAL LENGKAP AHBP (BB001-BB030, WIP01-WIP05, 10 MENU RIIL)
+        // =========================================================================
+        const DEFAULT_MATERIALS = [
+            { code: 'BB001', name: 'Susu Full Cream', cat: 'Dairy & Bar', buyPrice: 18500, packQty: 1000, unit: 'ml', stock: 15000, parStock: 5000 },
+            { code: 'BB002', name: 'Beans Houseblend', cat: 'Coffee & Syrup', buyPrice: 195000, packQty: 1000, unit: 'gr', stock: 5000, parStock: 2000 },
+            { code: 'BB003', name: 'Bubuk Creamer', cat: 'Dairy & Bar', buyPrice: 38000, packQty: 1000, unit: 'gr', stock: 3000, parStock: 1000 },
+            { code: 'BB004', name: 'Susu Evaporasi', cat: 'Dairy & Bar', buyPrice: 16500, packQty: 380, unit: 'gr', stock: 3800, parStock: 1500 },
+            { code: 'BB005', name: 'Gula Aren Cair', cat: 'Coffee & Syrup', buyPrice: 28000, packQty: 1000, unit: 'ml', stock: 4000, parStock: 1500 },
+            { code: 'BB006', name: 'Syrup Vanilla', cat: 'Coffee & Syrup', buyPrice: 115000, packQty: 750, unit: 'ml', stock: 1500, parStock: 750 },
+            { code: 'BB007', name: 'Mango Puree / Jam', cat: 'Coffee & Syrup', buyPrice: 45000, packQty: 1000, unit: 'gr', stock: 2500, parStock: 1000 },
+            { code: 'BB008', name: 'Cocoa Powder', cat: 'Coffee & Syrup', buyPrice: 85000, packQty: 1000, unit: 'gr', stock: 2000, parStock: 800 },
+            { code: 'BB009', name: 'Air Mineral Galon', cat: 'Dairy & Bar', buyPrice: 20000, packQty: 19000, unit: 'ml', stock: 38000, parStock: 19000 },
+            { code: 'BB010', name: 'Es Batu Kristal', cat: 'Dairy & Bar', buyPrice: 15000, packQty: 10000, unit: 'gr', stock: 20000, parStock: 8000 },
+            { code: 'BB011', name: 'Cup Cold 14oz + Lid + Straw', cat: 'Packaging', buyPrice: 1150, packQty: 1, unit: 'pcs', stock: 500, parStock: 150 },
+            { code: 'BB012', name: 'Cup Hot 8oz + Lid', cat: 'Packaging', buyPrice: 1250, packQty: 1, unit: 'pcs', stock: 300, parStock: 100 },
+            { code: 'BB013', name: 'Botol To Go 250ml', cat: 'Packaging', buyPrice: 2200, packQty: 1, unit: 'pcs', stock: 120, parStock: 40 },
+            { code: 'BB014', name: 'Beras Pulen', cat: 'Dry & Bumbu', buyPrice: 15500, packQty: 1000, unit: 'gr', stock: 15000, parStock: 5000 },
+            { code: 'BB015', name: 'Ayam Fillet Paha', cat: 'Kitchen & Protein', buyPrice: 52000, packQty: 1000, unit: 'gr', stock: 6000, parStock: 2500 },
+            { code: 'BB016', name: 'Ayam Potong Ungkep', cat: 'Kitchen & Protein', buyPrice: 48000, packQty: 1000, unit: 'gr', stock: 8000, parStock: 3000 },
+            { code: 'BB017', name: 'Ikan Nila Fillet', cat: 'Kitchen & Protein', buyPrice: 58000, packQty: 1000, unit: 'gr', stock: 4000, parStock: 1500 },
+            { code: 'BB018', name: 'Ikan Tongkol Suwir', cat: 'Kitchen & Protein', buyPrice: 46000, packQty: 1000, unit: 'gr', stock: 3500, parStock: 1500 },
+            { code: 'BB019', name: 'Tempe Papan', cat: 'Kitchen & Protein', buyPrice: 8000, packQty: 400, unit: 'gr', stock: 2400, parStock: 800 },
+            { code: 'BB020', name: 'Tahu Kuning', cat: 'Kitchen & Protein', buyPrice: 10000, packQty: 10, unit: 'pcs', stock: 40, parStock: 15 },
+            { code: 'BB021', name: 'Telur Ayam', cat: 'Kitchen & Protein', buyPrice: 29000, packQty: 1000, unit: 'gr', stock: 4000, parStock: 1500 },
+            { code: 'BB022', name: 'Minyak Goreng', cat: 'Dry & Bumbu', buyPrice: 17500, packQty: 1000, unit: 'ml', stock: 8000, parStock: 3000 },
+            { code: 'BB023', name: 'Bawang Merah', cat: 'Dry & Bumbu', buyPrice: 42000, packQty: 1000, unit: 'gr', stock: 2500, parStock: 1000 },
+            { code: 'BB024', name: 'Bawang Putih', cat: 'Dry & Bumbu', buyPrice: 38000, packQty: 1000, unit: 'gr', stock: 2500, parStock: 1000 },
+            { code: 'BB025', name: 'Cabe Rawit Merah', cat: 'Dry & Bumbu', buyPrice: 55000, packQty: 1000, unit: 'gr', stock: 2000, parStock: 800 },
+            { code: 'BB026', name: 'Cabe Merah Keriting', cat: 'Dry & Bumbu', buyPrice: 48000, packQty: 1000, unit: 'gr', stock: 2000, parStock: 800 },
+            { code: 'BB027', name: 'Terasi Udang', cat: 'Dry & Bumbu', buyPrice: 60000, packQty: 1000, unit: 'gr', stock: 1000, parStock: 400 },
+            { code: 'BB028', name: 'Kecap Manis', cat: 'Dry & Bumbu', buyPrice: 22000, packQty: 1000, unit: 'ml', stock: 2000, parStock: 800 },
+            { code: 'BB029', name: 'Garam & Bumbu Rempah', cat: 'Dry & Bumbu', buyPrice: 25000, packQty: 1000, unit: 'gr', stock: 3000, parStock: 1000 },
+            { code: 'BB030', name: 'Box Takeaway + Alat Makan', cat: 'Packaging', buyPrice: 1800, packQty: 1, unit: 'pcs', stock: 250, parStock: 80 }
+        ];
+
+        const DEFAULT_WIPS = [
+            {
+                code: 'WIP01', name: 'LIQUID BREW (Espresso/Cold Brew Base)', yieldQty: 1000, unit: 'ml',
+                lines: [
+                    { code: 'BB002', qty: 120 },
+                    { code: 'BB009', qty: 1050 }
+                ]
+            },
+            {
+                code: 'WIP02', name: 'CREAMER PREP (House Creamer)', yieldQty: 1000, unit: 'ml',
+                lines: [
+                    { code: 'BB003', qty: 300 },
+                    { code: 'BB004', qty: 380 },
+                    { code: 'BB009', qty: 400 }
+                ]
+            },
+            {
+                code: 'WIP03', name: 'NASI PUTIH MATANG', yieldQty: 1000, unit: 'gr',
+                lines: [
+                    { code: 'BB014', qty: 500 },
+                    { code: 'BB009', qty: 600 }
+                ]
+            },
+            {
+                code: 'WIP04', name: 'AYAM GORENG SERUNDENG PREP', yieldQty: 1000, unit: 'gr',
+                lines: [
+                    { code: 'BB016', qty: 1100 },
+                    { code: 'BB022', qty: 150 },
+                    { code: 'BB029', qty: 45 }
+                ]
+            },
+            {
+                code: 'WIP05', name: 'SAMBAL TERASI HOUSE', yieldQty: 500, unit: 'gr',
+                lines: [
+                    { code: 'BB025', qty: 150 },
+                    { code: 'BB026', qty: 150 },
+                    { code: 'BB023', qty: 100 },
+                    { code: 'BB027', qty: 35 },
+                    { code: 'BB022', qty: 80 }
+                ]
+            }
+        ];
+
+        const DEFAULT_MENUS = [
+            {
+                code: 'RVSB06', name: 'ES KOPI SUSU GULA AREN', cat: 'Beverage', addCostPct: 10, targetFcPct: 25, usp: 40000,
+                bom: [
+                    { type: 'WIP', code: 'WIP01', qty: 60 },
+                    { type: 'BB', code: 'BB001', qty: 120 },
+                    { type: 'WIP', code: 'WIP02', qty: 30 },
+                    { type: 'BB', code: 'BB005', qty: 30 },
+                    { type: 'BB', code: 'BB010', qty: 150 },
+                    { type: 'BB', code: 'BB011', qty: 1 }
+                ]
+            },
+            {
+                code: 'RVSB28', name: 'Hot / Ice Choco Milk', cat: 'Beverage', addCostPct: 10, targetFcPct: 20, usp: 39000,
+                bom: [
+                    { type: 'BB', code: 'BB008', qty: 25 },
+                    { type: 'BB', code: 'BB001', qty: 160 },
+                    { type: 'WIP', code: 'WIP02', qty: 25 },
+                    { type: 'BB', code: 'BB005', qty: 15 },
+                    { type: 'BB', code: 'BB010', qty: 120 },
+                    { type: 'BB', code: 'BB011', qty: 1 }
+                ]
+            },
+            {
+                code: 'RVSB29', name: 'Kaala To Go (250ml)', cat: 'Beverage', addCostPct: 10, targetFcPct: 30, usp: 70000,
+                bom: [
+                    { type: 'WIP', code: 'WIP01', qty: 120 },
+                    { type: 'BB', code: 'BB001', qty: 180 },
+                    { type: 'WIP', code: 'WIP02', qty: 50 },
+                    { type: 'BB', code: 'BB005', qty: 45 },
+                    { type: 'BB', code: 'BB013', qty: 1 }
+                ]
+            },
+            {
+                code: 'RVSB34', name: 'Mango Milk Tea', cat: 'Beverage', addCostPct: 10, targetFcPct: 20, usp: 35000,
+                bom: [
+                    { type: 'BB', code: 'BB007', qty: 60 },
+                    { type: 'BB', code: 'BB001', qty: 130 },
+                    { type: 'WIP', code: 'WIP02', qty: 30 },
+                    { type: 'BB', code: 'BB010', qty: 150 },
+                    { type: 'BB', code: 'BB011', qty: 1 }
+                ]
+            },
+            {
+                code: 'RVSB01', name: 'Americano / Long Black', cat: 'Beverage', addCostPct: 10, targetFcPct: 20, usp: 32000,
+                bom: [
+                    { type: 'WIP', code: 'WIP01', qty: 80 },
+                    { type: 'BB', code: 'BB009', qty: 120 },
+                    { type: 'BB', code: 'BB010', qty: 150 },
+                    { type: 'BB', code: 'BB011', qty: 1 }
+                ]
+            },
+            {
+                code: 'RVSF27', name: 'Nasi Ayam Santara', cat: 'Food', addCostPct: 10, targetFcPct: 35, usp: 55000,
+                bom: [
+                    { type: 'WIP', code: 'WIP03', qty: 200 },
+                    { type: 'WIP', code: 'WIP04', qty: 180 },
+                    { type: 'WIP', code: 'WIP05', qty: 35 },
+                    { type: 'BB', code: 'BB019', qty: 40 },
+                    { type: 'BB', code: 'BB020', qty: 1 }
+                ]
+            },
+            {
+                code: 'RVSF28', name: 'Nasi Bahari Santara', cat: 'Food', addCostPct: 10, targetFcPct: 35, usp: 57000,
+                bom: [
+                    { type: 'WIP', code: 'WIP03', qty: 200 },
+                    { type: 'BB', code: 'BB018', qty: 120 },
+                    { type: 'WIP', code: 'WIP05', qty: 40 },
+                    { type: 'BB', code: 'BB021', qty: 60 },
+                    { type: 'BB', code: 'BB022', qty: 30 }
+                ]
+            },
+            {
+                code: 'RVSF56', name: 'Nasi Bahari Nila', cat: 'Food', addCostPct: 10, targetFcPct: 30, usp: 65000,
+                bom: [
+                    { type: 'WIP', code: 'WIP03', qty: 200 },
+                    { type: 'BB', code: 'BB017', qty: 180 },
+                    { type: 'WIP', code: 'WIP05', qty: 40 },
+                    { type: 'BB', code: 'BB022', qty: 40 }
+                ]
+            },
+            {
+                code: 'RVSF21', name: 'Steamed Jasmine Rice', cat: 'Food', addCostPct: 10, targetFcPct: 35, usp: 7500,
+                bom: [
+                    { type: 'WIP', code: 'WIP03', qty: 200 }
+                ]
+            },
+            {
+                code: 'RVSF03', name: 'Herbed Tempeh', cat: 'Food', addCostPct: 10, targetFcPct: 35, usp: 5000,
+                bom: [
+                    { type: 'BB', code: 'BB019', qty: 60 },
+                    { type: 'BB', code: 'BB022', qty: 15 },
+                    { type: 'BB', code: 'BB029', qty: 5 }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // 2. GOOGLE APPS SCRIPT TEMPLATE (Code.gs) UNTUK DATABASE GOOGLE SHEETS
+        // =========================================================================
+        
+
+        // =========================================================================
+        // 3. APPLICATION STATE & STORAGE
+        // =========================================================================
+        const STORAGE_KEY = 'ahbp_simple_cogs_opname_v1';
+        const GS_URL_KEY = 'ahbp_gs_webapp_url_v1';
+
+        let appState = {
+            activeTab: 'racik',
+            masterSubTab: 'BB',
+            materials: [],
+            wips: [],
+            menus: [],
+            physicalStocks: {},
+            logs: [],
+            // Draft Tab 1
+            draft: {
+                isNew: false,
+                originalCode: 'RVSB06',
+                code: 'RVSB06',
+                name: 'ES KOPI SUSU GULA AREN',
+                cat: 'Beverage',
+                addCostPct: 10,
+                targetFcPct: 25,
+                usp: 40000,
+                bom: []
+            },
+            // Tab 2 Sales Cart & Filter
+            salesCart: [],
+            opnameFilter: 'ALL',
+            // Tab 3 Rekap Filter
+            rekapFilter: 'ALL',
+            // Tab 4 Selected WIP
+            selectedWipCode: 'WIP01',
+            // Picker Modal Context
+            pickerContext: { mode: 'DRAFT', rowIndex: 0 }
+        };
+
+        function getGsUrl() {
+            return (localStorage.getItem(GS_URL_KEY) || '').trim();
+        }
+
+        function loadAppState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.materials) && Array.isArray(parsed.menus)) {
+                        appState.materials = parsed.materials;
+                        appState.wips = parsed.wips || [];
+                        appState.menus = parsed.menus;
+                        appState.physicalStocks = parsed.physicalStocks || {};
+                        appState.logs = parsed.logs || [];
+                        loadMenuToDraft(appState.menus[0]?.code || 'RVSB06', false);
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.error(e);
+            }
+            resetToDefaultData(false);
+        }
+
+        function persistState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    materials: appState.materials,
+                    wips: appState.wips,
+                    menus: appState.menus,
+                    physicalStocks: appState.physicalStocks,
+                    logs: appState.logs
+                }));
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function resetToDefaultData(notify = true) {
+            appState.materials = DEFAULT_MATERIALS.map(m => ({ ...m }));
+            appState.wips = DEFAULT_WIPS.map(w => ({ ...w, lines: w.lines.map(l => ({ ...l })) }));
+            appState.menus = DEFAULT_MENUS.map(mn => ({ ...mn, bom: mn.bom.map(b => ({ ...b })) }));
+            appState.physicalStocks = {};
+            appState.materials.forEach(m => {
+                appState.physicalStocks[m.code] = m.stock;
+            });
+            appState.salesCart = [
+                { code: 'RVSB06', qty: 12 },
+                { code: 'RVSF27', qty: 6 }
+            ];
+            appState.logs = [
+                { time: formatNow(), type: 'INIT', text: 'Data awal operasional AHBP (30 Bahan Baku, 5 WIP, 10 Menu) dimuat.' }
+            ];
+            loadMenuToDraft('RVSB06', false);
+            persistState();
+            renderAll();
+            if (notify) showToast('Data berhasil dikembalikan ke default AHBP.', 'info');
+        }
+
+        // =========================================================================
+        // 4. COGS & BOM EXPLOSION CALCULATORS
+        // =========================================================================
+        function findMaterial(code) {
+            return appState.materials.find(m => m.code === code) || null;
+        }
+
+        function findWip(code) {
+            return appState.wips.find(w => w.code === code) || null;
+        }
+
+        function getMaterialUnitCost(code) {
+            const m = findMaterial(code);
+            if (!m || !m.packQty || m.packQty <= 0) return 0;
+            return m.buyPrice / m.packQty;
+        }
+
+        function getWipUnitCost(code) {
+            const w = findWip(code);
+            if (!w || !w.yieldQty || w.yieldQty <= 0) return 0;
+            let batchCost = 0;
+            w.lines.forEach(line => {
+                batchCost += getMaterialUnitCost(line.code) * (line.qty || 0);
+            });
+            return batchCost / w.yieldQty;
+        }
+
+        function lookupItem(type, code) {
+            if (!code) return { found: false, code: '-', name: '-- Pilih Bahan / WIP --', unit: '-', unitCost: 0 };
+            if (type === 'WIP') {
+                const w = findWip(code);
+                if (!w) return { found: false, code, name: code, unit: '-', unitCost: 0 };
+                return { found: true, type: 'WIP', code: w.code, name: w.name, unit: w.unit, unitCost: getWipUnitCost(w.code) };
+            }
+            const m = findMaterial(code);
+            if (!m) return { found: false, code, name: code, unit: '-', unitCost: 0 };
+            return { found: true, type: 'BB', code: m.code, name: m.name, unit: m.unit, unitCost: getMaterialUnitCost(m.code) };
+        }
+
+        function calcMenuCogs(menuObj) {
+            let baseHppRaw = 0;
+            (menuObj.bom || []).forEach(line => {
+                if (!line.code) return;
+                const info = lookupItem(line.type, line.code);
+                baseHppRaw += info.unitCost * (line.qty || 0);
+            });
+            const baseHpp = Math.round(baseHppRaw);
+            const addCostRp = Math.round(baseHpp * ((menuObj.addCostPct || 0) / 100));
+            const totalCogs = baseHpp + addCostRp;
+            const targetFrac = (menuObj.targetFcPct || 25) / 100;
+            const minSuggested = targetFrac > 0 ? Math.ceil((totalCogs / targetFrac) / 500) * 500 : 0;
+            const actualFc = menuObj.usp > 0 ? (totalCogs / menuObj.usp) * 100 : 0;
+            const profit = menuObj.usp > 0 ? (menuObj.usp - totalCogs) : 0;
+            const isOver = menuObj.usp > 0 && actualFc > menuObj.targetFcPct;
+            return { baseHpp, addCostRp, totalCogs, minSuggested, actualFc, profit, isOver };
+        }
+
+        // Memecah BOM menu (termasuk WIP) menjadi kebutuhan bahan baku mentah murni
+        function explodeToRawMaterials(bomLines, portions = 1, acc = {}) {
+            (bomLines || []).forEach(line => {
+                if (!line.code || !line.qty) return;
+                if (line.type === 'BB') {
+                    acc[line.code] = (acc[line.code] || 0) + (line.qty * portions);
+                } else if (line.type === 'WIP') {
+                    const w = findWip(line.code);
+                    if (w && w.yieldQty > 0) {
+                        const ratio = (line.qty * portions) / w.yieldQty;
+                        w.lines.forEach(wl => {
+                            if (wl.code && wl.qty) {
+                                acc[wl.code] = (acc[wl.code] || 0) + (wl.qty * ratio);
+                            }
+                        });
+                    }
+                }
+            });
+            return acc;
+        }
+
+        // =========================================================================
+        // 5. FORMATTERS
+        // =========================================================================
+        function fmtRp(val) {
+            return 'Rp ' + Math.round(val || 0).toLocaleString('id-ID');
+        }
+
+        function fmtRpDec(val) {
+            const num = Math.round((val || 0) * 100) / 100;
+            return 'Rp ' + num.toLocaleString('id-ID', { minimumFractionDigits: num % 1 === 0 ? 0 : 1, maximumFractionDigits: 2 });
+        }
+
+        function fmtNum(val, dec = 1) {
+            const factor = Math.pow(10, dec);
+            return (Math.round((val || 0) * factor) / factor).toLocaleString('id-ID');
+        }
+
+        function formatNow() {
+            const d = new Date();
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mm = String(d.getMinutes()).padStart(2, '0');
+            return `Hari ini • ${hh}:${mm}`;
+        }
+
+        // =========================================================================
+        // 6. TAB 1: RACIK COGS (PICK & CHOOSE)
+        // =========================================================================
+        function loadMenuToDraft(code, shouldRender = true) {
+            const m = appState.menus.find(x => x.code === code);
+            if (!m) return;
+            appState.draft = {
+                isNew: false,
+                originalCode: m.code,
+                code: m.code,
+                name: m.name,
+                cat: m.cat,
+                addCostPct: m.addCostPct,
+                targetFcPct: m.targetFcPct,
+                usp: m.usp,
+                bom: m.bom.map(b => ({ ...b }))
+            };
+            if (shouldRender) renderRacikView();
+        }
+
+        function startNewMenuDraft() {
+            const nextNum = appState.menus.length + 1;
+            appState.draft = {
+                isNew: true,
+                originalCode: '',
+                code: 'RVSB' + String(nextNum).padStart(2, '0'),
+                name: 'Menu Baru Racikan',
+                cat: 'Beverage',
+                addCostPct: 10,
+                targetFcPct: 25,
+                usp: 35000,
+                bom: [
+                    { type: 'BB', code: '', qty: 0 },
+                    { type: 'BB', code: '', qty: 0 }
+                ]
+            };
+            renderRacikView();
+            showToast('Mode Menu Baru siap! Klik baris komposisi untuk memilih bahan/WIP.', 'info');
+        }
+
+        function duplicateDraftMenu() {
+            const d = appState.draft;
+            appState.draft = {
+                isNew: true,
+                originalCode: '',
+                code: d.code + '-COPY',
+                name: d.name + ' (Copy)',
+                cat: d.cat,
+                addCostPct: d.addCostPct,
+                targetFcPct: d.targetFcPct,
+                usp: d.usp,
+                bom: d.bom.map(b => ({ ...b }))
+            };
+            renderRacikView();
+            showToast('Resep menu berhasil diduplikasi.', 'success');
+        }
+
+        function onDraftCategoryChange(newCat) {
+            appState.draft.cat = newCat;
+            appState.draft.targetFcPct = newCat === 'Beverage' ? 25 : 30;
+            if (appState.draft.isNew) {
+                const prefix = newCat === 'Beverage' ? 'RVSB' : 'RVSF';
+                appState.draft.code = prefix + String(appState.menus.length + 1).padStart(2, '0');
+            }
+            renderRacikView();
+        }
+
+        function syncDraftFields() {
+            appState.draft.name = document.getElementById('draft-name').value;
+            appState.draft.code = (document.getElementById('draft-code').value || '').trim().toUpperCase();
+        }
+
+        function syncDraftPricing() {
+            appState.draft.addCostPct = parseFloat(document.getElementById('draft-add-cost').value) || 0;
+            appState.draft.targetFcPct = parseFloat(document.getElementById('draft-target-fc').value) || 25;
+            appState.draft.usp = parseFloat(document.getElementById('draft-usp').value) || 0;
+            updateRacikRightCard();
+        }
+
+        function applySuggestedPrice() {
+            const res = calcMenuCogs(appState.draft);
+            appState.draft.usp = res.minSuggested;
+            document.getElementById('draft-usp').value = res.minSuggested;
+            updateRacikRightCard();
+            showToast(`Harga jual diatur ke ${fmtRp(res.minSuggested)}.`, 'success');
+        }
+
+        function addDraftBomRow() {
+            appState.draft.bom.push({ type: 'BB', code: '', qty: 0 });
+            renderRacikView();
+            openPickerModal('DRAFT', appState.draft.bom.length - 1);
+        }
+
+        function removeDraftBomRow(idx) {
+            appState.draft.bom.splice(idx, 1);
+            renderRacikView();
+        }
+
+        function updateDraftBomQty(idx, val) {
+            const num = parseFloat(val);
+            if (appState.draft.bom[idx]) {
+                appState.draft.bom[idx].qty = isNaN(num) ? 0 : Math.max(0, num);
+                renderRacikView();
+            }
+        }
+
+        function renderRacikView() {
+            const d = appState.draft;
+            const sel = document.getElementById('racik-menu-select');
+            const optionsHtml = appState.menus.map(m =>
+                `<option value="${m.code}" ${!d.isNew && d.originalCode === m.code ? 'selected' : ''}>[${m.cat}] ${m.code} — ${m.name}</option>`
+            ).join('');
+            sel.innerHTML = (d.isNew ? `<option value="" selected>✨ (Menu Baru Belum Tersimpan) ${d.name}</option>` : '') + optionsHtml;
+
+            document.getElementById('draft-name').value = d.name;
+            document.getElementById('draft-cat').value = d.cat;
+            document.getElementById('draft-code').value = d.code;
+            document.getElementById('draft-add-cost').value = d.addCostPct;
+            document.getElementById('draft-target-fc').value = d.targetFcPct;
+            document.getElementById('draft-usp').value = d.usp;
+
+            const tbody = document.getElementById('draft-bom-tbody');
+            if (d.bom.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada komposisi. Klik <strong>+ Tambah Bahan / WIP</strong> di bawah.</td></tr>`;
+            } else {
+                tbody.innerHTML = d.bom.map((row, idx) => {
+                    const info = lookupItem(row.type, row.code);
+                    const sub = info.unitCost * (row.qty || 0);
+                    const badge = info.found
+                        ? (info.type === 'WIP'
+                            ? `<span class="text-[10px] font-bold bg-sky-100 text-sky-800 px-1.5 py-0.5 rounded">WIP</span>`
+                            : `<span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded">BB</span>`)
+                        : '';
+
+                    return `
+                        <tr class="hover:bg-amber-50/30">
+                            <td class="py-2.5 px-3">
+                                <button onclick="openPickerModal('DRAFT', ${idx})" class="w-full text-left px-3 py-2 rounded-xl border ${info.found ? 'bg-white border-slate-300 hover:border-amber-500 text-slate-900' : 'bg-amber-50 border-amber-400 text-amber-900'} font-bold text-xs flex items-center justify-between gap-2 cursor-pointer">
+                                    <span class="truncate">${info.found ? info.name : '▾ Pilih Bahan / WIP...'}</span>
+                                    ${badge}
+                                </button>
+                            </td>
+                            <td class="py-2.5 px-2 text-center font-mono text-[11px] font-bold text-slate-500">${info.code}</td>
+                            <td class="py-2.5 px-2 text-right text-slate-600 tabular-nums">
+                                ${info.found ? `${fmtRpDec(info.unitCost)}/${info.unit}` : '-'}
+                            </td>
+                            <td class="py-2.5 px-2 text-center">
+                                <div class="inline-flex items-center gap-1">
+                                    <input type="number" step="any" min="0" value="${row.qty}" oninput="updateDraftBomQty(${idx}, this.value)" class="w-20 text-right bg-amber-50 border border-amber-300 rounded-lg px-2 py-1.5 font-extrabold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                    <span class="text-[11px] font-bold text-slate-500 w-6 text-left">${info.unit}</span>
+                                </div>
+                            </td>
+                            <td class="py-2.5 px-3 text-right font-extrabold text-slate-900 tabular-nums">${fmtRp(sub)}</td>
+                            <td class="py-2.5 px-2 text-center">
+                                <button onclick="removeDraftBomRow(${idx})" class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 font-bold text-base cursor-pointer" title="Hapus baris">&times;</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            updateRacikRightCard();
+            window.lucide?.createIcons();
+        }
+
+        function updateRacikRightCard() {
+            const d = appState.draft;
+            const res = calcMenuCogs(d);
+
+            document.getElementById('res-base-hpp').textContent = fmtRp(res.baseHpp);
+            document.getElementById('res-add-cost-rp').textContent = `+ ${fmtRp(res.addCostRp)}`;
+            document.getElementById('res-total-cogs').textContent = fmtRp(res.totalCogs);
+            document.getElementById('res-suggested-price').textContent = fmtRp(res.minSuggested);
+
+            const statusCard = document.getElementById('res-status-card');
+            if (!d.usp || d.usp <= 0) {
+                statusCard.className = 'rounded-xl p-3.5 border bg-slate-50 border-slate-200 space-y-1';
+                statusCard.innerHTML = `<div class="text-xs font-bold text-slate-600">Masukkan Harga Jual Aktual (U.S.P Outlet) di atas.</div>`;
+            } else if (res.isOver) {
+                statusCard.className = 'rounded-xl p-4 border-2 bg-rose-50 border-rose-300 space-y-2';
+                statusCard.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-rose-800">Actual Food Cost %</span>
+                        <span class="text-lg font-extrabold text-rose-700 tabular-nums">${fmtNum(res.actualFc, 1)}%</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-rose-800">Gross Profit / Porsi</span>
+                        <span class="text-sm font-extrabold text-rose-900 tabular-nums">${fmtRp(res.profit)}</span>
+                    </div>
+                    <div class="pt-1">
+                        <div class="w-full py-2 px-3 rounded-lg bg-rose-600 text-white text-center text-xs font-extrabold">
+                            ⚠️ OVER TARGET (Perlu Revisi)
+                        </div>
+                    </div>
+                `;
+            } else {
+                statusCard.className = 'rounded-xl p-4 border-2 bg-emerald-50 border-emerald-300 space-y-2';
+                statusCard.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-emerald-800">Actual Food Cost %</span>
+                        <span class="text-lg font-extrabold text-emerald-700 tabular-nums">${fmtNum(res.actualFc, 1)}%</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-emerald-800">Gross Profit / Porsi</span>
+                        <span class="text-sm font-extrabold text-emerald-900 tabular-nums">${fmtRp(res.profit)}</span>
+                    </div>
+                    <div class="pt-1">
+                        <div class="w-full py-2 px-3 rounded-lg bg-emerald-600 text-white text-center text-xs font-extrabold">
+                            ✅ AMAN (Di Bawah Target)
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Preview pemotongan stok bahan mentah murni
+            const exploded = explodeToRawMaterials(d.bom, 1, {});
+            const keys = Object.keys(exploded);
+            const prevEl = document.getElementById('res-stock-preview');
+            if (keys.length === 0) {
+                prevEl.innerHTML = `<div class="text-slate-400 text-center py-2">Pilih bahan di kiri untuk melihat pemotongan stok.</div>`;
+            } else {
+                prevEl.innerHTML = keys.map(code => {
+                    const m = findMaterial(code);
+                    return `
+                        <div class="flex items-center justify-between py-0.5">
+                            <span class="text-slate-700 font-medium truncate pr-2">${m ? m.name : code}</span>
+                            <span class="font-mono font-bold text-slate-900 shrink-0 tabular-nums">-${fmtNum(exploded[code], 1)} ${m ? m.unit : ''}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function saveDraftMenu() {
+            const d = appState.draft;
+            if (!d.name.trim() || !d.code.trim()) {
+                showToast('Nama menu dan kode SKU wajib diisi.', 'danger');
+                return;
+            }
+            const validBom = d.bom.filter(b => b.code && b.qty > 0).map(b => ({ ...b }));
+            if (validBom.length === 0) {
+                showToast('Pilih minimal 1 bahan baku atau WIP dengan takaran > 0.', 'danger');
+                return;
+            }
+
+            const savedObj = {
+                code: d.code.trim().toUpperCase(),
+                name: d.name.trim(),
+                cat: d.cat,
+                addCostPct: d.addCostPct,
+                targetFcPct: d.targetFcPct,
+                usp: d.usp,
+                bom: validBom
+            };
+
+            const existingIdx = appState.menus.findIndex(m => m.code === (d.isNew ? savedObj.code : d.originalCode));
+            if (existingIdx >= 0) {
+                appState.menus[existingIdx] = savedObj;
+            } else {
+                appState.menus.unshift(savedObj);
+            }
+
+            appState.draft.isNew = false;
+            appState.draft.originalCode = savedObj.code;
+            persistState();
+            renderAll();
+            showToast(`Menu "${savedObj.name}" berhasil disimpan!`, 'success');
+            autoPushIfConnected();
+        }
+
+        // =========================================================================
+        // 7. SEARCHABLE PICKER MODAL
+        // =========================================================================
+        function openPickerModal(mode, rowIndex) {
+            appState.pickerContext = { mode, rowIndex };
+            document.getElementById('picker-search-input').value = '';
+            renderPickerOptions();
+            const modal = document.getElementById('picker-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('picker-search-input').focus(), 40);
+        }
+
+        function closePickerModal() {
+            const modal = document.getElementById('picker-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderPickerOptions() {
+            const q = (document.getElementById('picker-search-input').value || '').toLowerCase().trim();
+            const allowWip = appState.pickerContext.mode === 'DRAFT';
+            let html = '';
+
+            const filteredBB = appState.materials.filter(m =>
+                !q || m.name.toLowerCase().includes(q) || m.code.toLowerCase().includes(q) || m.cat.toLowerCase().includes(q)
+            );
+            if (filteredBB.length > 0) {
+                html += `<div class="bg-slate-100 px-3.5 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-600">📦 BAHAN BAKU</div>`;
+                html += filteredBB.map(m => `
+                    <button onclick="choosePickerItem('BB', '${m.code}')" class="w-full text-left px-3.5 py-2.5 hover:bg-amber-50 flex items-center justify-between gap-2 cursor-pointer">
+                        <div>
+                            <div class="text-xs font-bold text-slate-900">${m.name}</div>
+                            <div class="text-[10px] font-mono text-slate-400">${m.code} • ${m.cat}</div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="text-xs font-extrabold text-slate-900 tabular-nums">${fmtRpDec(getMaterialUnitCost(m.code))} / ${m.unit}</div>
+                        </div>
+                    </button>
+                `).join('');
+            }
+
+            if (allowWip) {
+                const filteredWip = appState.wips.filter(w =>
+                    !q || w.name.toLowerCase().includes(q) || w.code.toLowerCase().includes(q)
+                );
+                if (filteredWip.length > 0) {
+                    html += `<div class="bg-sky-50 px-3.5 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-sky-800">🧪 RESEP WIP (Setengah Jadi)</div>`;
+                    html += filteredWip.map(w => `
+                        <button onclick="choosePickerItem('WIP', '${w.code}')" class="w-full text-left px-3.5 py-2.5 hover:bg-sky-50/70 flex items-center justify-between gap-2 cursor-pointer">
+                            <div>
+                                <div class="text-xs font-bold text-sky-950">${w.name}</div>
+                                <div class="text-[10px] font-mono text-sky-600">${w.code} • Yield ${fmtNum(w.yieldQty)} ${w.unit}</div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <div class="text-xs font-extrabold text-sky-800 tabular-nums">${fmtRpDec(getWipUnitCost(w.code))} / ${w.unit}</div>
+                            </div>
+                        </button>
+                    `).join('');
+                }
+            }
+
+            document.getElementById('picker-options-list').innerHTML = html || `<div class="py-8 text-center text-xs text-slate-400">Item tidak ditemukan.</div>`;
+        }
+
+        function choosePickerItem(type, code) {
+            const { mode, rowIndex } = appState.pickerContext;
+            if (mode === 'DRAFT' && appState.draft.bom[rowIndex]) {
+                appState.draft.bom[rowIndex].type = type;
+                appState.draft.bom[rowIndex].code = code;
+                if (!appState.draft.bom[rowIndex].qty) {
+                    const info = lookupItem(type, code);
+                    appState.draft.bom[rowIndex].qty = info.unit === 'pcs' ? 1 : 30;
+                }
+                closePickerModal();
+                renderRacikView();
+            } else if (mode === 'WIP') {
+                const wip = findWip(appState.selectedWipCode);
+                if (wip && wip.lines[rowIndex]) {
+                    wip.lines[rowIndex].code = code;
+                    if (!wip.lines[rowIndex].qty) wip.lines[rowIndex].qty = 100;
+                }
+                closePickerModal();
+                persistState();
+                renderAll();
+            }
+        }
+
+        // =========================================================================
+        // 8. TAB 2: PENJUALAN & STOCK OPNAME
+        // =========================================================================
+        function addToSalesCart() {
+            const code = document.getElementById('pos-select-menu').value;
+            const qty = parseInt(document.getElementById('pos-input-qty').value, 10) || 1;
+            if (!code || qty <= 0) return;
+
+            const existing = appState.salesCart.find(item => item.code === code);
+            if (existing) existing.qty += qty;
+            else appState.salesCart.push({ code, qty });
+
+            document.getElementById('pos-input-qty').value = 1;
+            renderOpnameView();
+        }
+
+        function removeSalesCartItem(idx) {
+            appState.salesCart.splice(idx, 1);
+            renderOpnameView();
+        }
+
+        function processSalesDeduction() {
+            if (appState.salesCart.length === 0) {
+                showToast('Tambahkan minimal 1 menu ke list penjualan.', 'danger');
+                return;
+            }
+
+            const totalDeduct = {};
+            let totalPortions = 0;
+            let totalOmzet = 0;
+
+            appState.salesCart.forEach(item => {
+                const menu = appState.menus.find(m => m.code === item.code);
+                if (menu) {
+                    totalPortions += item.qty;
+                    totalOmzet += (menu.usp || 0) * item.qty;
+                    explodeToRawMaterials(menu.bom, item.qty, totalDeduct);
+                }
+            });
+
+            let affectedSkus = 0;
+            Object.keys(totalDeduct).forEach(bbCode => {
+                const mat = findMaterial(bbCode);
+                if (mat) {
+                    const used = Math.round(totalDeduct[bbCode] * 100) / 100;
+                    mat.stock = Math.max(0, Math.round((mat.stock - used) * 100) / 100);
+                    appState.physicalStocks[bbCode] = mat.stock;
+                    affectedSkus++;
+                }
+            });
+
+            appState.logs.unshift({
+                time: formatNow(),
+                type: 'PENJUALAN',
+                text: `Proses ${totalPortions} porsi (${fmtRp(totalOmzet)}) → Otomatis memotong stok ${affectedSkus} bahan baku.`
+            });
+
+            appState.salesCart = [];
+            persistState();
+            renderAll();
+            showToast(`Berhasil! ${totalPortions} porsi diproses & stok ${affectedSkus} bahan terpotong.`, 'success');
+            autoPushIfConnected();
+        }
+
+        function setOpnameFilter(filt) {
+            appState.opnameFilter = filt;
+            document.querySelectorAll('.opname-filt-btn').forEach(btn => {
+                btn.className = btn.getAttribute('data-ofilt') === filt
+                    ? 'opname-filt-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-2xs cursor-pointer'
+                    : 'opname-filt-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer';
+            });
+            renderOpnameView();
+        }
+
+        function updatePhysicalInput(code, val) {
+            const num = parseFloat(val);
+            if (!isNaN(num) && num >= 0) {
+                appState.physicalStocks[code] = num;
+                persistState();
+                renderOpnameView();
+            }
+        }
+
+        function saveOpnameAndSync() {
+            let varianceCount = 0;
+            appState.materials.forEach(m => {
+                const phys = appState.physicalStocks[m.code] !== undefined ? appState.physicalStocks[m.code] : m.stock;
+                if (Math.abs(phys - m.stock) > 0.01) {
+                    varianceCount++;
+                    m.stock = phys;
+                }
+            });
+
+            appState.logs.unshift({
+                time: formatNow(),
+                type: 'OPNAME',
+                text: `Stock Opname disimpan (${varianceCount} bahan disesuaikan ke stok fisik aktual).`
+            });
+
+            persistState();
+            renderAll();
+            showToast('Hasil Stock Opname tersimpan & stok sistem disesuaikan.', 'success');
+            autoPushIfConnected();
+        }
+
+        function renderOpnameView() {
+            // Dropdown Menu Penjualan
+            const posSel = document.getElementById('pos-select-menu');
+            posSel.innerHTML = appState.menus.map(m =>
+                `<option value="${m.code}">[${m.cat}] ${m.name} — ${fmtRp(m.usp)}</option>`
+            ).join('');
+
+            // Cart List
+            let totalOmzet = 0;
+            let totalQty = 0;
+            const cartEl = document.getElementById('sales-cart-list');
+            if (appState.salesCart.length === 0) {
+                cartEl.innerHTML = `<div class="text-xs text-slate-400 py-2 text-center border border-dashed border-slate-200 rounded-xl">Belum ada menu dalam list penjualan.</div>`;
+            } else {
+                cartEl.innerHTML = appState.salesCart.map((item, idx) => {
+                    const m = appState.menus.find(x => x.code === item.code);
+                    const sub = m ? (m.usp || 0) * item.qty : 0;
+                    totalOmzet += sub;
+                    totalQty += item.qty;
+                    return `
+                        <div class="flex items-center justify-between bg-blue-50/60 border border-blue-200 rounded-xl px-3.5 py-2 text-xs">
+                            <div>
+                                <span class="font-extrabold text-slate-900">${m ? m.name : item.code}</span>
+                                <span class="text-slate-500 ml-2 font-mono">${item.qty} porsi × ${fmtRp(m ? m.usp : 0)}</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="font-extrabold text-blue-900 tabular-nums">${fmtRp(sub)}</span>
+                                <button onclick="removeSalesCartItem(${idx})" class="text-slate-400 hover:text-rose-600 font-bold text-base cursor-pointer">&times;</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            document.getElementById('sales-cart-count').textContent = `${totalQty} porsi`;
+            document.getElementById('sales-cart-omzet').textContent = fmtRp(totalOmzet);
+
+            // Tabel Stock Opname Fisik
+            const q = (document.getElementById('opname-search').value || '').toLowerCase().trim();
+            let lowCount = 0;
+            let totalVarRp = 0;
+
+            const filtered = appState.materials.filter(m => {
+                const phys = appState.physicalStocks[m.code] !== undefined ? appState.physicalStocks[m.code] : m.stock;
+                const diffQty = Math.round((phys - m.stock) * 100) / 100;
+                const isLow = phys <= m.parStock;
+                if (q && !m.name.toLowerCase().includes(q) && !m.code.toLowerCase().includes(q)) return false;
+                if (appState.opnameFilter === 'LOW' && !isLow) return false;
+                if (appState.opnameFilter === 'DIFF' && diffQty === 0) return false;
+                return true;
+            });
+
+            document.getElementById('opname-tbody').innerHTML = filtered.map(m => {
+                const uc = getMaterialUnitCost(m.code);
+                const phys = appState.physicalStocks[m.code] !== undefined ? appState.physicalStocks[m.code] : m.stock;
+                const diffQty = Math.round((phys - m.stock) * 100) / 100;
+                const diffRp = diffQty * uc;
+                const isLow = phys <= m.parStock;
+
+                if (isLow) lowCount++;
+                totalVarRp += diffRp;
+
+                const statusBadge = isLow
+                    ? `<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-700">🔴 Order Ulang</span>`
+                    : `<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700">🟢 Aman</span>`;
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-3">
+                            <div class="font-bold text-slate-900">${m.name}</div>
+                            <div class="text-[10px] font-mono text-slate-400">${m.code} • Min: ${fmtNum(m.parStock)} ${m.unit}</div>
+                        </td>
+                        <td class="py-2.5 px-2 text-center font-semibold text-slate-600">${m.unit}</td>
+                        <td class="py-2.5 px-3 text-right font-bold text-slate-800 tabular-nums">${fmtNum(m.stock)}</td>
+                        <td class="py-2.5 px-3 text-right">
+                            <input type="number" step="any" min="0" value="${phys}" onchange="updatePhysicalInput('${m.code}', this.value)" class="w-24 text-right bg-amber-50 border border-amber-300 rounded-lg px-2.5 py-1.5 font-extrabold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-400">
+                        </td>
+                        <td class="py-2.5 px-3 text-right font-bold tabular-nums ${diffQty < 0 ? 'text-rose-600' : diffQty > 0 ? 'text-emerald-700' : 'text-slate-400'}">
+                            ${diffQty === 0 ? '0' : (diffQty > 0 ? '+' : '') + fmtNum(diffQty)}
+                        </td>
+                        <td class="py-2.5 px-3 text-right font-bold tabular-nums ${diffRp < 0 ? 'text-rose-600' : diffRp > 0 ? 'text-emerald-700' : 'text-slate-400'}">
+                            ${diffRp === 0 ? 'Rp 0' : (diffRp > 0 ? '+' : '-') + fmtRp(Math.abs(diffRp))}
+                        </td>
+                        <td class="py-2.5 px-3 text-center">${statusBadge}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('opname-summary-text').innerHTML =
+                `Total Selisih Opname: <strong class="${totalVarRp < 0 ? 'text-rose-600' : 'text-slate-900'}">${totalVarRp >= 0 ? '+' : '-'}${fmtRp(Math.abs(totalVarRp))}</strong> • Perlu Order Ulang: <strong class="text-rose-600">${lowCount} bahan</strong>`;
+
+            document.getElementById('opname-logs-list').innerHTML = appState.logs.slice(0, 15).map(l => `
+                <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2">
+                    <div>
+                        <span class="text-[10px] font-extrabold bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded mr-1.5">${l.type}</span>
+                        <span class="text-slate-800">${l.text}</span>
+                    </div>
+                    <span class="text-[11px] text-slate-400 shrink-0">${l.time}</span>
+                </div>
+            `).join('');
+        }
+
+        // =========================================================================
+        // 9. TAB 3: REKAP SEMUA MENU
+        // =========================================================================
+        function setRekapFilter(filt) {
+            appState.rekapFilter = filt;
+            document.querySelectorAll('.rekap-filt-btn').forEach(btn => {
+                btn.className = btn.getAttribute('data-rk') === filt
+                    ? 'rekap-filt-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-2xs cursor-pointer'
+                    : 'rekap-filt-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer';
+            });
+            renderRekapView();
+        }
+
+        function updateMenuUspInline(code, val) {
+            const m = appState.menus.find(x => x.code === code);
+            const num = parseFloat(val);
+            if (m && !isNaN(num) && num >= 0) {
+                m.usp = num;
+                if (appState.draft.originalCode === code) appState.draft.usp = num;
+                persistState();
+                renderRekapView();
+            }
+        }
+
+        function editMenuFromRekap(code) {
+            loadMenuToDraft(code, false);
+            switchTab('racik');
+        }
+
+        function renderRekapView() {
+            let totalMenu = appState.menus.length;
+            let fcSum = 0;
+            let amanCount = 0;
+            let overCount = 0;
+
+            appState.menus.forEach(m => {
+                const c = calcMenuCogs(m);
+                fcSum += c.actualFc;
+                if (c.isOver) overCount++;
+                else amanCount++;
+            });
+
+            document.getElementById('rekap-kpi-total').textContent = totalMenu;
+            document.getElementById('rekap-kpi-avgfc').textContent = `${fmtNum(totalMenu ? fcSum / totalMenu : 0, 1)}%`;
+            document.getElementById('rekap-kpi-aman').textContent = amanCount;
+            document.getElementById('rekap-kpi-over').textContent = overCount;
+
+            const q = (document.getElementById('rekap-search').value || '').toLowerCase().trim();
+            const list = appState.menus.filter(m => {
+                const c = calcMenuCogs(m);
+                if (q && !m.name.toLowerCase().includes(q) && !m.code.toLowerCase().includes(q)) return false;
+                if (appState.rekapFilter === 'Beverage' && m.cat !== 'Beverage') return false;
+                if (appState.rekapFilter === 'Food' && m.cat !== 'Food') return false;
+                if (appState.rekapFilter === 'OVER' && !c.isOver) return false;
+                return true;
+            });
+
+            document.getElementById('rekap-tbody').innerHTML = list.map(m => {
+                const c = calcMenuCogs(m);
+                const badge = c.isOver
+                    ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-700">⚠️ Over Target</span>`
+                    : `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700">✅ Aman</span>`;
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-3 font-mono text-[11px] font-bold text-slate-500">${m.code}</td>
+                        <td class="py-2.5 px-3 font-bold text-slate-900">${m.name}</td>
+                        <td class="py-2.5 px-2.5"><span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded">${m.cat}</span></td>
+                        <td class="py-2.5 px-2.5 text-right font-semibold text-slate-700 tabular-nums">${fmtRp(c.baseHpp)}</td>
+                        <td class="py-2.5 px-2.5 text-right font-extrabold text-slate-900 tabular-nums">${fmtRp(c.totalCogs)}</td>
+                        <td class="py-2.5 px-2.5 text-right">
+                            <input type="number" step="500" min="0" value="${m.usp}" onchange="updateMenuUspInline('${m.code}', this.value)" class="w-24 text-right bg-amber-50 border border-amber-300 rounded-lg px-2 py-1 font-extrabold text-slate-900 tabular-nums">
+                        </td>
+                        <td class="py-2.5 px-2 text-center text-slate-600 tabular-nums">${m.targetFcPct}%</td>
+                        <td class="py-2.5 px-2 text-center font-extrabold tabular-nums ${c.isOver ? 'text-rose-600' : 'text-emerald-700'}">${fmtNum(c.actualFc, 1)}%</td>
+                        <td class="py-2.5 px-2.5 text-right font-bold text-emerald-700 tabular-nums">${fmtRp(c.profit)}</td>
+                        <td class="py-2.5 px-2.5 text-center">${badge}</td>
+                        <td class="py-2.5 px-3 text-center">
+                            <button onclick="editMenuFromRekap('${m.code}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold cursor-pointer">
+                                Edit Resep
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 10. TAB 4: MASTER BAHAN & WIP
+        // =========================================================================
+        function switchMasterSub(sub) {
+            appState.masterSubTab = sub;
+            const bbBtn = document.getElementById('sub-bb-btn');
+            const wipBtn = document.getElementById('sub-wip-btn');
+            const bbPanel = document.getElementById('master-bb-panel');
+            const wipPanel = document.getElementById('master-wip-panel');
+
+            if (sub === 'BB') {
+                bbBtn.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white cursor-pointer';
+                wipBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer';
+                bbPanel.classList.remove('hidden');
+                wipPanel.classList.add('hidden');
+                renderMasterBB();
+            } else {
+                wipBtn.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white cursor-pointer';
+                bbBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer';
+                wipPanel.classList.remove('hidden');
+                bbPanel.classList.add('hidden');
+                renderMasterWIP();
+            }
+        }
+
+        function toggleNewBBForm() {
+            document.getElementById('new-bb-form').classList.toggle('hidden');
+        }
+
+        function addNewRawMaterial() {
+            const name = (document.getElementById('new-bb-name').value || '').trim();
+            const cat = document.getElementById('new-bb-cat').value;
+            const buyPrice = parseFloat(document.getElementById('new-bb-price').value) || 0;
+            const packQty = parseFloat(document.getElementById('new-bb-pack').value) || 1;
+            const unit = document.getElementById('new-bb-unit').value;
+            const parStock = parseFloat(document.getElementById('new-bb-par').value) || 0;
+
+            if (!name) {
+                showToast('Nama bahan wajib diisi.', 'danger');
+                return;
+            }
+            const nextCode = 'BB' + String(appState.materials.length + 1).padStart(3, '0');
+            appState.materials.unshift({
+                code: nextCode,
+                name,
+                cat,
+                buyPrice,
+                packQty,
+                unit,
+                stock: parStock * 2,
+                parStock
+            });
+            appState.physicalStocks[nextCode] = parStock * 2;
+            document.getElementById('new-bb-name').value = '';
+            toggleNewBBForm();
+            persistState();
+            renderAll();
+            showToast(`Bahan baru "${name}" (${nextCode}) berhasil ditambahkan.`, 'success');
+        }
+
+        function updateMaterialInline(code, field, val) {
+            const m = findMaterial(code);
+            if (!m) return;
+            if (field === 'name' || field === 'cat' || field === 'unit') {
+                m[field] = val;
+            } else {
+                const num = parseFloat(val);
+                if (!isNaN(num) && num >= 0) m[field] = num;
+            }
+            persistState();
+            renderAll();
+            showToast(`Data ${m.name} diperbarui — semua WIP & Menu otomatis terhitung ulang.`, 'info');
+        }
+
+        function renderMasterBB() {
+            const q = (document.getElementById('master-bb-search').value || '').toLowerCase().trim();
+            const list = appState.materials.filter(m =>
+                !q || m.name.toLowerCase().includes(q) || m.code.toLowerCase().includes(q) || m.cat.toLowerCase().includes(q)
+            );
+
+            document.getElementById('master-bb-tbody').innerHTML = list.map(m => {
+                const uc = getMaterialUnitCost(m.code);
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2 px-3 font-mono text-[11px] font-bold text-slate-500">${m.code}</td>
+                        <td class="py-2 px-3">
+                            <input type="text" value="${m.name}" onchange="updateMaterialInline('${m.code}', 'name', this.value)" class="w-full bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-slate-300 rounded-lg px-2 py-1 font-bold text-slate-900">
+                        </td>
+                        <td class="py-2 px-2.5">
+                            <span class="text-[10px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded">${m.cat}</span>
+                        </td>
+                        <td class="py-2 px-2.5 text-right">
+                            <input type="number" step="500" min="0" value="${m.buyPrice}" onchange="updateMaterialInline('${m.code}', 'buyPrice', this.value)" class="w-24 text-right bg-amber-50 border border-amber-300 rounded-lg px-2 py-1 font-extrabold text-slate-900 tabular-nums">
+                        </td>
+                        <td class="py-2 px-2.5 text-right">
+                            <input type="number" step="any" min="0.1" value="${m.packQty}" onchange="updateMaterialInline('${m.code}', 'packQty', this.value)" class="w-20 text-right bg-slate-50 border border-slate-300 rounded-lg px-2 py-1 font-bold tabular-nums">
+                        </td>
+                        <td class="py-2 px-2 text-center font-bold text-slate-700">${m.unit}</td>
+                        <td class="py-2 px-3 text-right font-extrabold text-emerald-700 tabular-nums">${fmtRpDec(uc)} / ${m.unit}</td>
+                        <td class="py-2 px-2.5 text-right">
+                            <input type="number" step="any" min="0" value="${m.parStock}" onchange="updateMaterialInline('${m.code}', 'parStock', this.value)" class="w-20 text-right bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 font-semibold tabular-nums">
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderMasterWIP() {
+            document.getElementById('wip-list-cards').innerHTML = appState.wips.map(w => {
+                const active = w.code === appState.selectedWipCode;
+                const uc = getWipUnitCost(w.code);
+                return `
+                    <button onclick="selectWip('${w.code}')" class="w-full text-left p-3 rounded-xl border transition cursor-pointer flex items-center justify-between gap-2 ${active ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200'}">
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-mono ${active ? 'text-amber-400' : 'text-slate-400'}">${w.code} • Yield ${fmtNum(w.yieldQty)} ${w.unit}</div>
+                            <div class="text-xs font-bold truncate">${w.name}</div>
+                        </div>
+                        <span class="text-xs font-extrabold tabular-nums shrink-0 ${active ? 'text-amber-400' : 'text-slate-900'}">${fmtRpDec(uc)}/${w.unit}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const wip = findWip(appState.selectedWipCode) || appState.wips[0];
+            if (!wip) return;
+            appState.selectedWipCode = wip.code;
+
+            document.getElementById('wip-editor-top').innerHTML = `
+                <div class="sm:col-span-6">
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Nama Resep WIP (${wip.code})</label>
+                    <input type="text" value="${wip.name}" onchange="updateWipHeader('name', this.value)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900">
+                </div>
+                <div class="sm:col-span-3">
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Hasil Jadi (Yield)</label>
+                    <input type="number" step="any" min="1" value="${wip.yieldQty}" onchange="updateWipHeader('yieldQty', this.value)" class="w-full bg-amber-50 border border-amber-300 rounded-xl px-3 py-2 text-xs font-extrabold text-slate-900 tabular-nums">
+                </div>
+                <div class="sm:col-span-3">
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Satuan WIP</label>
+                    <select onchange="updateWipHeader('unit', this.value)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800">
+                        <option value="ml" ${wip.unit === 'ml' ? 'selected' : ''}>ml</option>
+                        <option value="gr" ${wip.unit === 'gr' ? 'selected' : ''}>gr</option>
+                        <option value="pcs" ${wip.unit === 'pcs' ? 'selected' : ''}>pcs</option>
+                    </select>
+                </div>
+            `;
+
+            let totalBatch = 0;
+            document.getElementById('wip-editor-tbody').innerHTML = wip.lines.map((line, idx) => {
+                const m = findMaterial(line.code);
+                const uc = m ? getMaterialUnitCost(m.code) : 0;
+                const sub = uc * (line.qty || 0);
+                totalBatch += sub;
+                return `
+                    <tr>
+                        <td class="py-2 px-3">
+                            <button onclick="openPickerModal('WIP', ${idx})" class="w-full text-left px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:border-amber-500 text-xs font-bold text-slate-900 cursor-pointer">
+                                ${m ? `${m.name} (${m.code})` : '▾ Pilih Bahan Baku...'}
+                            </button>
+                        </td>
+                        <td class="py-2 px-2 text-right text-slate-600 tabular-nums">${m ? `${fmtRpDec(uc)}/${m.unit}` : '-'}</td>
+                        <td class="py-2 px-2 text-center">
+                            <div class="inline-flex items-center gap-1">
+                                <input type="number" step="any" min="0" value="${line.qty}" onchange="updateWipLineQty(${idx}, this.value)" class="w-20 text-right bg-amber-50 border border-amber-300 rounded-lg px-2 py-1 font-extrabold text-slate-900 tabular-nums">
+                                <span class="text-slate-500 w-6 text-left">${m ? m.unit : ''}</span>
+                            </div>
+                        </td>
+                        <td class="py-2 px-3 text-right font-extrabold text-slate-900 tabular-nums">${fmtRp(sub)}</td>
+                        <td class="py-2 px-2 text-center">
+                            <button onclick="removeWipLine(${idx})" class="text-slate-400 hover:text-rose-600 font-bold text-base cursor-pointer">&times;</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const unitCost = getWipUnitCost(wip.code);
+            document.getElementById('wip-cost-banner').innerHTML = `
+                <div>
+                    <div class="text-[10px] uppercase font-bold text-slate-400">Total Biaya 1 Batch (${fmtNum(wip.yieldQty)} ${wip.unit})</div>
+                    <div class="text-lg font-extrabold text-white tabular-nums">${fmtRp(totalBatch)}</div>
+                </div>
+                <div>
+                    <div class="text-[10px] uppercase font-bold text-slate-400">Biaya Pakai per 1 ${wip.unit}</div>
+                    <div class="text-lg font-extrabold text-amber-400 tabular-nums">${fmtRpDec(unitCost)} / ${wip.unit}</div>
+                </div>
+            `;
+        }
+
+        function selectWip(code) {
+            appState.selectedWipCode = code;
+            renderMasterWIP();
+        }
+
+        function addNewWip() {
+            const nextCode = 'WIP' + String(appState.wips.length + 1).padStart(2, '0');
+            appState.wips.push({
+                code: nextCode,
+                name: 'Resep WIP Baru ' + nextCode,
+                yieldQty: 1000,
+                unit: 'ml',
+                lines: [{ code: 'BB009', qty: 1000 }]
+            });
+            appState.selectedWipCode = nextCode;
+            persistState();
+            renderMasterWIP();
+            showToast(`Resep WIP baru ${nextCode} dibuat.`, 'success');
+        }
+
+        function updateWipHeader(field, val) {
+            const wip = findWip(appState.selectedWipCode);
+            if (!wip) return;
+            if (field === 'yieldQty') {
+                const n = parseFloat(val);
+                if (!isNaN(n) && n > 0) wip.yieldQty = n;
+            } else {
+                wip[field] = val;
+            }
+            persistState();
+            renderAll();
+        }
+
+        function addWipLine() {
+            const wip = findWip(appState.selectedWipCode);
+            if (!wip) return;
+            wip.lines.push({ code: '', qty: 0 });
+            renderMasterWIP();
+            openPickerModal('WIP', wip.lines.length - 1);
+        }
+
+        function updateWipLineQty(idx, val) {
+            const wip = findWip(appState.selectedWipCode);
+            const n = parseFloat(val);
+            if (wip && wip.lines[idx] && !isNaN(n)) {
+                wip.lines[idx].qty = Math.max(0, n);
+                persistState();
+                renderAll();
+            }
+        }
+
+        function removeWipLine(idx) {
+            const wip = findWip(appState.selectedWipCode);
+            if (!wip) return;
+            wip.lines.splice(idx, 1);
+            persistState();
+            renderAll();
+        }
+
+        // =========================================================================
+        // 11. GOOGLE SHEETS SYNC, GITHUB DOWNLOAD & SETUP MODAL
+        // =========================================================================
+        function updateDbStatusBadge() {
+            const url = getGsUrl();
+            const btn = document.getElementById('db-status-btn');
+            const dot = document.getElementById('db-status-dot');
+            const label = document.getElementById('db-status-label');
+
+            if (url) {
+                btn.className = 'px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-900 transition cursor-pointer flex items-center gap-1.5';
+                dot.textContent = '🟢';
+                label.textContent = 'Google Sheets Connected';
+            } else {
+                btn.className = 'px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-bold text-amber-900 transition cursor-pointer flex items-center gap-1.5';
+                dot.textContent = '🟡';
+                label.textContent = 'Mode Lokal (Klik Setup DB)';
+            }
+        }
+
+        function openSetupModal() {
+            document.getElementById('gs-webapp-url').value = getGsUrl();
+            const m = document.getElementById('setup-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeSetupModal() {
+            const m = document.getElementById('setup-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        async function copyCodeGsScript() {
+            try {
+                const response = await fetch('./apps-script/Code.gs');
+                if (!response.ok) throw Error();
+                await navigator.clipboard.writeText(await response.text());
+                showToast('Code.gs siap ditempel di Apps Script.', 'success');
+            } catch {
+                showToast('Buka apps-script/Code.gs di repository untuk menyalin kode.', 'info');
+            }
+        }
+
+        async function saveAndPullGoogleSheets() {
+            const url = (document.getElementById('gs-webapp-url').value || '').trim();
+            if (!url.startsWith('https://script.google.com/')) {
+                showToast('Masukkan Web App URL Google Apps Script yang valid (https://script.google.com/...).', 'danger');
+                return;
+            }
+            localStorage.setItem(GS_URL_KEY, url);
+            updateDbStatusBadge();
+            showToast('Menghubungkan & menarik data dari Google Sheets...', 'info');
+
+            try {
+                const resp = await fetch(url);
+                const json = await resp.json();
+                if (json && json.status === 'ok' && json.data && Array.isArray(json.data.materials)) {
+                    appState.materials = json.data.materials;
+                    appState.wips = json.data.wips || appState.wips;
+                    appState.menus = json.data.menus || appState.menus;
+                    appState.physicalStocks = json.data.physicalStocks || appState.physicalStocks;
+                    appState.logs = json.data.logs || appState.logs;
+                    loadMenuToDraft(appState.menus[0]?.code || 'RVSB06', false);
+                    persistState();
+                    renderAll();
+                    showToast('Berhasil menarik data terbaru dari Google Sheets!', 'success');
+                } else {
+                    showToast('Koneksi sukses! Sheet masih kosong, klik "Push Semua Data ke Sheet" untuk mengisi.', 'info');
+                }
+            } catch (err) {
+                showToast('URL tersimpan. Jika sheet baru pertama kali dipakai, klik "Push Semua Data ke Sheet".', 'info');
+            }
+        }
+
+        async function pushAllToGoogleSheets(silent = false) {
+            const url = getGsUrl() || (document.getElementById('gs-webapp-url')?.value || '').trim();
+            if (!url) {
+                if (!silent) showToast('Isi Web App URL Google Sheets terlebih dahulu.', 'danger');
+                return;
+            }
+            localStorage.setItem(GS_URL_KEY, url);
+            updateDbStatusBadge();
+
+            const payload = {
+                action: 'SYNC_ALL',
+                data: {
+                    materials: appState.materials,
+                    wips: appState.wips,
+                    menus: appState.menus,
+                    physicalStocks: appState.physicalStocks,
+                    logs: appState.logs
+                }
+            };
+
+            try {
+                await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                if (!silent) showToast('Permintaan sinkronisasi dikirim. Cek tab Portal_State untuk konfirmasi.', 'success');
+            } catch (err) {
+                if (!silent) showToast('Gagal mengirim ke Google Sheets. Periksa koneksi internet & izin Web App.', 'danger');
+            }
+        }
+
+        function autoPushIfConnected() {
+            if (getGsUrl()) {
+                pushAllToGoogleSheets(true);
+            }
+        }
+
+        function syncNow() {
+            const url = getGsUrl();
+            if (!url) {
+                openSetupModal();
+                showToast('Hubungkan Web App URL Google Sheets untuk sync cloud.', 'info');
+                return;
+            }
+            pushAllToGoogleSheets(false);
+        }
+
+        function disconnectGoogleSheets() {
+            localStorage.removeItem(GS_URL_KEY);
+            document.getElementById('gs-webapp-url').value = '';
+            updateDbStatusBadge();
+            showToast('Koneksi Google Sheets diputus (kembali ke Mode Lokal).', 'info');
+        }
+
+        function downloadHtmlFile() {
+            const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'index.html';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('File index.html berhasil diunduh! Siap di-upload ke GitHub.', 'success');
+        }
+
+        // =========================================================================
+        // 12. NAVIGATION & TOAST HELPERS
+        // =========================================================================
+        function switchTab(tabId) {
+            appState.activeTab = tabId;
+            ['closing', 'racik', 'opname', 'rekap', 'master'].forEach(id => {
+                const view = document.getElementById('view-' + id);
+                const btn = document.getElementById('tab-' + id);
+                if (id === tabId) {
+                    view.classList.remove('hidden');
+                    btn.className = 'tab-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-900 text-white transition cursor-pointer flex items-center justify-center gap-2';
+                } else {
+                    view.classList.add('hidden');
+                    btn.className = 'tab-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer flex items-center justify-center gap-2';
+                }
+            });
+            renderAll();
+        }
+
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toast-box');
+            const el = document.createElement('div');
+            const bg = type === 'success' ? 'bg-emerald-700' : type === 'danger' ? 'bg-rose-700' : 'bg-slate-900';
+            el.className = `pointer-events-auto ${bg} text-white text-xs font-bold px-4 py-3 rounded-xl shadow-lg transition-all duration-300`;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => {
+                el.classList.add('opacity-0');
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+
+        function renderAll() {
+            updateDbStatusBadge();
+            if (appState.activeTab === 'racik') renderRacikView();
+            if (appState.activeTab === 'opname') renderOpnameView();
+            if (appState.activeTab === 'rekap') renderRekapView();
+            if (appState.activeTab === 'master') {
+                if (appState.masterSubTab === 'BB') renderMasterBB();
+                else renderMasterWIP();
+            }
+            window.lucide?.createIcons();
+        }
+
+        window.onload = function () {
+            loadAppState();
+            switchTab('closing');
+        };
+    </script>
+</body>
+</html>

@@ -66,7 +66,7 @@ body{margin:0;background:#f5f8fa!important;color:#101b30;font-family:"Plus Jakar
 <button id="tab-racik" onclick="switchTab('racik')"><i data-lucide="wand-2"></i><span>Racik COGS (Pick &amp; Choose)</span></button>
 <button id="tab-opname" onclick="switchTab('opname')"><i data-lucide="clipboard-check"></i><span>Penjualan &amp; Stock Opname</span></button>
 <button id="tab-rekap" onclick="switchTab('rekap')"><i data-lucide="table-2"></i><span>Rekap Semua Menu</span></button>
-<button id="tab-master" onclick="switchTab('master')"><i data-lucide="database"></i><span>Master Bahan &amp; WIP</span></button></nav></aside>
+<button id="tab-master" onclick="switchTab('master')"><i data-lucide="database"></i><span>Master Bahan &amp; WIP</span></button></nav><div style="padding:12px;color:white;font-size:13px"><div id="who"></div><button style="color:#ffce65;margin:10px 14px 0 0" onclick="account()">Kelola akun</button><button onclick="logout()">Keluar</button></div></aside>
 <header id="bar"><button id="menu-toggle" aria-controls="side" aria-expanded="false" aria-label="Buka navigasi" onclick="setDrawer(true)">☰</button><strong>COGS &amp; Opname</strong>
 <div id="connection"><span id="db-status-label" role="status">Memuat database…</span><button id="sync-now-btn" aria-label="Sinkronkan data COGS" title="Sinkronkan data COGS" onclick="syncNow()">↻</button></div></header>
 <main id="workspace" class="space-y-5"><h1 id="page-title"></h1>
@@ -87,7 +87,7 @@ for(const m of parent.dailyOptions(i,unit)){
 }
 sel.disabled=loading;
 sel.onchange=()=&gt;{parent.linkDaily(i,unit,sel.value);render()};
-tr.insertCell().append(sel);
+if(!window.restricted)tr.insertCell().append(sel);
 input.disabled=loading;input.oninput=()=&gt;{if(input.value===&#x27;&#x27;||!input.validity.valid)delete data()[i];else data()[i]=Number(input.value);if(data()[i]===undefined)delete changes[i];else changes[i]=data()[i];stats();msg.textContent=&#x27;Perubahan belum disimpan&#x27;};input.onchange=()=&gt;{if(filter.selectedIndex&amp;&amp;input.validity.valid)render()}});if(!rows.children.length)rows.insertRow().insertCell().textContent=&#x27;Tidak ada bahan yang cocok.&#x27;;stats()}
 function busy(value){loading=value;applyStock.disabled=save.disabled=B.disabled=K.disabled=day.disabled=value;render()}
 async function loadDay(){
@@ -123,7 +123,15 @@ if(items.some(it=&gt;saved.get(it.code)==null||!String(saved.get(it.code)).trim(
 items.forEach(i=&gt;delete changes[i.code]);msg.textContent=items.length+&#x27; bahan tersimpan di Google Sheets.&#x27;}
  catch(err){msg.textContent=&#x27;Belum terkonfirmasi. &#x27;+err.message}finally{busy(false)}
 };
-window.addEventListener(&#x27;load&#x27;,loadDay);
+loading=false;
+window.startArea=next=>{
+ area=next;
+ B.hidden=area!=='Bar'; K.hidden=area!=='Kitchen';
+ applyStock.style.display='none';
+ document.querySelector('thead th:last-child').style.display='none';
+ document.querySelector('.sub').textContent='Isi jumlah fisik lalu simpan opname untuk area ini.';
+ window.restricted=true;
+};
 &lt;/script&gt;&lt;/html&gt;"></iframe></section>
 
         <!-- =================================================================== -->
@@ -608,8 +616,8 @@ window.addEventListener(&#x27;load&#x27;,loadDay);
         // =========================================================================
         // 1. DATA AWAL LENGKAP AHBP (BB001-BB030, WIP01-WIP05, 10 MENU RIIL)
         // =========================================================================
-        const STORAGE_KEY = 'ahbp_cogs_18_v3';
-        const API_URL = 'https://script.google.com/macros/s/AKfycbyfaikJCOI_IWRtcO_71aEKQzylNiIielgvKbTj3HiQ9n5EMG0GrlJQ7xxZQbwQ6dC3/exec';
+        let STORAGE_KEY = 'ahbp_cogs_18_v3';
+
 
         let appState = {
             activeTab: 'racik',
@@ -1653,22 +1661,6 @@ window.addEventListener(&#x27;load&#x27;,loadDay);
             badge.style.color = text.startsWith('Google Sheets') ? '#067454' : '';
             badge.style.background = text.startsWith('Google Sheets') ? '#e5f8ef' : '';
         }
-        async function apiCall(params = {}, payload) {
-            const url = new URL(API_URL);
-            Object.entries(params).forEach(([key,value]) => url.searchParams.set(key,value));
-            url.searchParams.set('_ts', Date.now()); const options = {cache:'no-store'};
-            if (payload) {
-                options.method = 'POST';
-                options.headers = {'Content-Type':'text/plain;charset=utf-8'};
-                options.body = JSON.stringify(payload);
-            }
-            options.signal=AbortSignal.timeout(20000);
-            const response = await fetch(url, options);
-            if (!response.ok) throw Error('HTTP ' + response.status);
-            const result = await response.json();
-            if (!['success','ok'].includes(result.status)) throw Error(result.message || 'Respons API tidak valid');
-            return result;
-        }
         const fields = ['materials','wips','menus','physicalStocks','logs'];
         const snapshot = obj => Object.fromEntries(fields.map(k=>[k,obj[k] ?? (k==='physicalStocks'?{}:[])]));
         const COGS_URL='https://script.google.com/macros/s/AKfycbxs0KEVkqwlvicwjj53x7klKFEO-iprsisYfVlTS6wib3ccxHMxsoPRMmahmMJLUfIW2w/exec';
@@ -1687,9 +1679,9 @@ window.addEventListener(&#x27;load&#x27;,loadDay);
         }
         async function requestCOGS(payload){
             if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(COGS_URL))throw Error('Isi COGS_URL di index.html');
-            const r=await fetch(COGS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...payload,secret}),signal:AbortSignal.timeout(45000)});
+            const r=await fetch(COGS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...payload,token:secret}),signal:AbortSignal.timeout(45000)});
             const result=await r.json();
-            if(!r.ok||result.status!=='ok'||!result.revision)throw Error(result.message||'Respons server tidak valid');
+            if(!r.ok||result.status!=='ok')throw Error(result.message||'Respons server tidak valid');
             return result;
         }
         async function syncNow(manual=true){
@@ -1782,7 +1774,7 @@ window.addEventListener(&#x27;load&#x27;,loadDay);
         });
         matchMedia('(max-width:900px)').addEventListener('change', () => setDrawer(false));
         function switchTab(tabId) {
-            if(!secret)return;
+            if(!secret||(team&&tabId!=='closing'))return;
             if(tabId==='closing'){
                 const daily=document.querySelector('#view-closing iframe').contentWindow;
                 daily.refreshCatalog?.();
@@ -1827,28 +1819,94 @@ window.addEventListener(&#x27;load&#x27;,loadDay);
             window.lucide?.createIcons();
         }
 
-        window.onload = function(){
-            appState.activeTab='master';
+        let me,team,accounts=[];
+        const el=id=>document.getElementById(id);
+        function apiCall(params,payload){return requestCOGS(payload||params)}
+        function accountFields(){
+            el('newid').value=accounts.find(a=>a.role===el('target').value).id;
+            el('newpass').value='';el('current').value='';
+        }
+        async function account(){
+            if(dirty||running)return showToast('Tunggu hingga data tersimpan.','info');
+            try{
+                accounts=me.role==='Super Admin'&&!me.change?(await requestCOGS({action:'USERS'})).users:[me];
+                el('target').replaceChildren(...accounts.map(a=>new Option(a.role,a.role)));
+                el('target').value=me.role;
+                accountFields();
+                el('hint').textContent=me.change?'Ganti password sementara sebelum melanjutkan.':'ID boleh tetap sama. Reset akun lain menghasilkan password sementara.';
+                el('msgAccount').textContent='';
+                el('account').showModal();
+            }catch(e){showToast(e.message,'danger')}
+        }
+        async function logout(){
+            if((dirty||running||document.querySelector('iframe').contentWindow.hasEdits?.())&&!confirm('Masih ada perubahan yang belum tersimpan. Keluar?'))return;
+            try{await requestCOGS({action:'LOGOUT'})}catch{}
+            location.reload();
+        }
+        window.onload=()=>{
             lockView(true);
-            const modal=document.getElementById('login');
-            modal.oncancel=e=>e.preventDefault();
-            modal.showModal();
-            document.getElementById('unlock').onsubmit=e=>{
-                e.preventDefault();if(running)return;
-                secret=document.getElementById('access').value;
-                document.getElementById('access').value='';
-                document.getElementById('notice').textContent='Memuat data…';
-                syncNow();
+            el('login').oncancel=e=>e.preventDefault();
+            el('login').showModal();
+            el('account').oncancel=e=>{if(me.change)e.preventDefault()};
+            el('target').onchange=accountFields;
+            el('editAccount').onsubmit=async e=>{
+                e.preventDefault();
+                const btn=e.submitter;btn.disabled=true;
+                try{
+                    const target=el('target').value;
+                    await requestCOGS({action:'ACCOUNT',target,id:el('newid').value,current:el('current').value,password:el('newpass').value});
+                    if(target===me.role){alert('Akun diperbarui. Masuk lagi dengan ID dan password baru.');location.reload();return}
+                    el('editAccount').reset();el('account').close();showToast('Akun diperbarui.','success');
+                }catch(err){el('msgAccount').textContent=err.message}
+                finally{btn.disabled=false}
+            };
+            el('unlock').onsubmit=async e=>{
+                e.preventDefault();
+                el('enter').disabled=true;el('notice').textContent='Memeriksa akun…';
+                try{
+                    me=await requestCOGS({action:'LOGIN',id:el('username').value,password:el('access').value});
+                    secret=me.token;el('access').value='';
+                    if(me.change){el('login').close();await account();return}
+                    team=['Bar','Kitchen'].includes(me.role);
+                    el('who').textContent=me.id+' · '+me.role;
+                    STORAGE_KEY='ahbp_v4_'+me.id;
+                    if(team){
+                        for(const t of ['master','rekap','opname','racik'])el('tab-'+t).style.display='none';
+                        const f=document.querySelector('#view-closing iframe').contentWindow;
+                        f.startArea(me.role);
+                        el('login').close();lockView(false);
+                        switchTab('closing');
+                        el('sync-now-btn').onclick=()=>{if(!f.hasEdits())f.reloadDaily();else showToast('Simpan hitungan terlebih dahulu.','info')};
+                        statusApi(me.role);
+                    }else{
+                        appState.activeTab='master';
+                        await syncNow();
+                    }
+                }catch(err){el('notice').textContent=err.message}
+                finally{el('enter').disabled=false}
             };
         };
     </script>
-    <dialog id="login" style="margin:auto;border-radius:18px;padding:28px;width:min(92vw,390px)">
-      <form id="unlock" class="space-y-4">
-        <h2 class="text-xl font-bold">AHBP · COGS &amp; Opname</h2>
-        <label for="access">Kunci akses COGS</label>
-        <input class="border rounded-xl w-full p-3" required type="password" id="access" autocomplete="current-password">
-        <button class="w-full bg-slate-900 text-white rounded-xl p-3">Buka database</button>
-        <p role="status" id="notice" class="text-xs text-rose-700"></p>
-      </form>
-    </dialog>
+    <style>
+    .gate{margin:auto;padding:28px;width:min(92vw,390px);border-radius:22px;color:#15233a;box-shadow:0 20px 80px #07132d33}
+    .gate::backdrop{background:#0b192ebd;backdrop-filter:blur(6px)}
+    .gate h2{font-weight:800;font-size:23px;margin:4px 0 12px}
+    .gate label,.gate small{display:block;font-size:13px;font-weight:600;margin:10px 0}
+    .gate input,.gate select,.gate button{display:block;width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:11px;margin-top:5px;font-size:15px}
+    .gate button{background:#102039;color:white;font-weight:700}
+    .gate button:disabled{opacity:.55}
+    .gate p{font-size:13px;color:#a12b25;margin-top:10px}
+    </style>
+    <dialog id="login" class="gate"><form id="unlock">
+    <strong style="color:#b45b00">AHBP PORTAL</strong><h2>COGS &amp; Opname</h2>
+    <label>ID pengguna<input required id="username" autocomplete="username" autocapitalize="none"></label>
+    <label>Password<input required id="access" type="password" autocomplete="current-password"></label>
+    <button id="enter">Masuk</button><p role="status" id="notice"></p></form></dialog>
+    <dialog class="gate" id="account"><form id="editAccount"><h2>Kelola akun</h2>
+    <small id="hint"></small>
+    <label>Akun<select id="target"></select></label>
+    <label>ID pengguna<input id="newid" required pattern="[a-zA-Z0-9._\-]{3,32}"></label>
+    <label>Password lo saat ini<input id="current" required type="password" autocomplete="current-password"></label>
+    <label>Password baru akun pilihan<input id="newpass" required type="password" minlength="12" maxlength="128" placeholder="Minimal 12 karakter" autocomplete="new-password"></label>
+    <button>Simpan perubahan</button><button type="button" onclick="me.change?logout():el('account').close()">Batal</button><p id="msgAccount" role="status"></p></form></dialog>
 </body></html>

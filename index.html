@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AHBP COGS &amp; Opname — Simple Pick &amp; Choose Calculator</title>
+    <title>AHBP Portal · COGS &amp; Opname</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1681,6 +1681,7 @@ window.startArea=next=>{
             if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(COGS_URL))throw Error('Isi COGS_URL di index.html');
             const r=await fetch(COGS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...payload,token:secret}),signal:AbortSignal.timeout(45000)});
             const result=await r.json();
+            if(result.message==='Sesi habis. Masuk lagi.'){secret='';lockView(true);el('login').showModal();location.reload()}
             if(!r.ok||result.status!=='ok')throw Error(result.message||'Respons server tidak valid');
             return result;
         }
@@ -1823,7 +1824,12 @@ window.startArea=next=>{
         const el=id=>document.getElementById(id);
         function apiCall(params,payload){return requestCOGS(payload||params)}
         function accountFields(){
-            el('newid').value=accounts.find(a=>a.role===el('target').value).id;
+            const selected=accounts.find(a=>a.role===el('target').value);
+            el('newid').value=selected.id;
+            el('email').value=selected.email||'';
+            el('enabled').value=selected.active===false?'off':'on';
+            el('enabled').disabled=selected.role===me.role;
+            el('newpass').required=!!me.change;
             el('newpass').value='';el('current').value='';
         }
         async function account(){
@@ -1833,7 +1839,7 @@ window.startArea=next=>{
                 el('target').replaceChildren(...accounts.map(a=>new Option(a.role,a.role)));
                 el('target').value=me.role;
                 accountFields();
-                el('hint').textContent=me.change?'Ganti password sementara sebelum melanjutkan.':'ID boleh tetap sama. Reset akun lain menghasilkan password sementara.';
+                el('hint').textContent=me.change?'Ganti password sementara sebelum melanjutkan.':'Kosongkan password baru jika tidak diubah. Reset akun lain menghasilkan password sementara.';
                 el('msgAccount').textContent='';
                 el('account').showModal();
             }catch(e){showToast(e.message,'danger')}
@@ -1843,7 +1849,19 @@ window.startArea=next=>{
             try{await requestCOGS({action:'LOGOUT'})}catch{}
             location.reload();
         }
-        window.onload=()=>{
+        window.addEventListener('DOMContentLoaded',()=>{
+            function tick(){
+                const d=new Date(Date.now()+7*3600000);
+                el('hours').setAttribute('transform','rotate('+(d.getUTCHours()*30+d.getUTCMinutes()/2)+' 170 170)');
+                el('minutes').setAttribute('transform','rotate('+d.getUTCMinutes()*6+' 170 170)');
+            }
+            tick();setInterval(tick,15000);
+            el('eye').onclick=()=>{
+                const show=el('access').type==='password';
+                el('access').type=show?'text':'password';
+                el('eye').setAttribute('aria-label',show?'Sembunyikan password':'Tampilkan password');
+            };
+
             lockView(true);
             el('login').oncancel=e=>e.preventDefault();
             el('login').showModal();
@@ -1854,7 +1872,7 @@ window.startArea=next=>{
                 const btn=e.submitter;btn.disabled=true;
                 try{
                     const target=el('target').value;
-                    await requestCOGS({action:'ACCOUNT',target,id:el('newid').value,current:el('current').value,password:el('newpass').value});
+                    await requestCOGS({action:'ACCOUNT',target,email:el("email").value,active:el("enabled").value==="on",id:el('newid').value,current:el('current').value,password:el('newpass').value});
                     if(target===me.role){alert('Akun diperbarui. Masuk lagi dengan ID dan password baru.');location.reload();return}
                     el('editAccount').reset();el('account').close();showToast('Akun diperbarui.','success');
                 }catch(err){el('msgAccount').textContent=err.message}
@@ -1864,7 +1882,7 @@ window.startArea=next=>{
                 e.preventDefault();
                 el('enter').disabled=true;el('notice').textContent='Memeriksa akun…';
                 try{
-                    me=await requestCOGS({action:'LOGIN',id:el('username').value,password:el('access').value});
+                    me=await requestCOGS({action:'LOGIN',role:el('unlock').elements.role.value,id:el('username').value,password:el('access').value});
                     secret=me.token;el('access').value='';
                     if(me.change){el('login').close();await account();return}
                     team=['Bar','Kitchen'].includes(me.role);
@@ -1885,7 +1903,7 @@ window.startArea=next=>{
                 }catch(err){el('notice').textContent=err.message}
                 finally{el('enter').disabled=false}
             };
-        };
+        });
     </script>
     <style>
     .gate{margin:auto;padding:28px;width:min(92vw,390px);border-radius:22px;color:#15233a;box-shadow:0 20px 80px #07132d33}
@@ -1897,16 +1915,74 @@ window.startArea=next=>{
     .gate button:disabled{opacity:.55}
     .gate p{font-size:13px;color:#a12b25;margin-top:10px}
     </style>
-    <dialog id="login" class="gate"><form id="unlock">
-    <strong style="color:#b45b00">AHBP PORTAL</strong><h2>COGS &amp; Opname</h2>
-    <label>ID pengguna<input required id="username" autocomplete="username" autocapitalize="none"></label>
-    <label>Password<input required id="access" type="password" autocomplete="current-password"></label>
-    <button id="enter">Masuk</button><p role="status" id="notice"></p></form></dialog>
-    <dialog class="gate" id="account"><form id="editAccount"><h2>Kelola akun</h2>
+    <style>
+    #login{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#f4f7fb;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#101b30}
+    #login[open]{display:grid;grid-template-columns:46.6% 1fr}
+    #login *{box-sizing:border-box}
+    body:has(#login[open]){overflow:hidden}
+    .brandPanel{position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:6.5vh 6.6%;background:radial-gradient(ellipse at 80% 52%,#392d24aa,transparent 47%),radial-gradient(ellipse at 2% 100%,#432e23aa,transparent 45%),linear-gradient(135deg,#091328,#111d34 60%,#081021);color:white}
+    .brandName{display:flex;align-items:center;gap:16px;font-weight:800;font-size:21px;letter-spacing:-.04em}
+    .brandName b{display:grid;place-items:center;background:#faa01c;color:#0b1629;border-radius:14px;width:46px;height:46px;font-size:24px}
+    .brandName span{border-left:1px solid #ffffff55;padding-left:16px;line-height:1.1}
+    .brandPanel h1{font-size:clamp(32px,3.35vw,62px);line-height:1.1;letter-spacing:-.05em;font-weight:800;margin:0 0 14px}
+    .brandPanel p{color:#a6b4c8;font-size:16px;margin:0;line-height:1.55}
+    #face{width:min(43vh,27vw);align-self:center;filter:drop-shadow(0 0 20px #ffa01444)}
+    .accessPanel{display:grid;place-items:center;padding:42px 6%}
+    #unlock{width:min(100%,480px);display:grid;gap:19px}
+    #unlock h2{font-size:clamp(30px,3vw,42px);font-weight:800;letter-spacing:-.055em;line-height:1.2;margin:0}
+    #unlock .lead{color:#687993;margin:7px 0 6px;font-size:17px}
+    #unlock label,#unlock legend{display:block;font-weight:700;font-size:15px;color:#233149}
+    #unlock input:not([type=radio]){width:100%;height:52px;padding:0 45px 0 17px;border-radius:13px;border:1px solid #dae3ef;background:white;font:inherit;font-weight:500;color:#142137}
+    #unlock input:focus{outline:2px solid #f9a21d}
+    #unlock input::placeholder{color:#95a5bd}
+    #unlock fieldset{border:0;margin:0;padding:0;min-width:0}
+    #unlock .field{display:block;margin-top:7px;position:relative}
+    #eye{position:absolute;top:0;right:0;display:grid;place-items:center;width:48px;height:52px;color:#788ba6;background:transparent;border:none}
+    .roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+    .roles label{position:relative}
+    .roles input{position:absolute;opacity:0}
+    .roles span{display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid #dce4ef;border-radius:13px;background:white;min-height:52px;color:#3a4a61;cursor:pointer}
+    .roles input:checked+span{border-color:#f79a09;box-shadow:inset 0 0 0 1px #f79a09;background:#fff9ec;color:#101b30}
+    .roles input:focus-visible+span{outline:2px solid #39577b}
+    #unlock svg{width:19px;height:19px}
+    #enter{background:#f9a11a;border:0;border-radius:13px;color:#091629;display:flex;align-items:center;justify-content:center;gap:10px;min-height:55px;font-weight:800;font-size:17px;cursor:pointer}
+    #enter:hover{background:#ffb335}
+    #enter:disabled{opacity:.65}
+    #notice{color:#a13c28;text-align:center;font-size:14px;margin:0}
+    #notice:empty{display:none}
+    #unlock footer{background:none;position:static;text-align:center;color:#7b8da6;font-size:13px;margin-top:12px}
+    @media(max-width:780px){#login[open]{display:block}.brandPanel{padding:20px 6%}.brandPanel>div:last-child,#face{display:none}.brandName{font-size:18px}.brandName b{width:38px;height:38px}.accessPanel{padding:35px 6%}#unlock label{font-size:14px}.roles span{gap:5px;font-size:13px}}
+    </style>
+    <dialog id="login" aria-labelledby="welcome">
+    <div class="brandPanel">
+      <div class="brandName"><b>A</b><span>AHBP Portal</span></div>
+      <svg id="face" viewBox="0 0 340 340" aria-hidden="true">
+        <circle cx="170" cy="170" r="164" fill="none" stroke="#ffffff22"/>
+        <circle cx="170" cy="170" r="137" fill="#0d172d" stroke="#cb7e11" stroke-width="2"/>
+        <path d="M170 33 A137 137 0 0 1 307 170" fill="none" stroke="#ffcb35" stroke-width="4"/>
+        <g stroke-linecap="round"><path id="hours" d="M170 170V86" stroke="#fa9c16" stroke-width="8"/><path id="minutes" d="M170 170V62" stroke="#ffc12d" stroke-width="5"/></g>
+        <circle cx="170" cy="170" r="12" fill="#f8a11d" stroke="#0d172d" stroke-width="5"/>
+      </svg>
+      <div><h1>PT Ananta Hira<br>Boga Pratama</h1><p>Reverse Café · Biaya menu, penjualan, dan stok bahan</p></div>
+    </div>
+    <div class="accessPanel"><form id="unlock">
+      <div><h2 id="welcome">Selamat datang</h2><p class="lead">Masuk sesuai peran akses Anda.</p></div>
+      <label>Email / ID pengguna<span class="field"><input required id="username" autocomplete="username" autocapitalize="none" placeholder="Masukkan email atau ID"></span></label>
+      <label>Password<span class="field"><input required id="access" type="password" autocomplete="current-password" placeholder="Masukkan password"><button type="button" aria-label="Tampilkan password" id="eye"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12Q12 -2 22 12 12 26 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg></button></span></label>
+      <fieldset><legend>Masuk sebagai</legend><div class="roles">
+        <label><input type="radio" name="role" value="Bar" checked><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h14v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z M17 9h2a3 3 0 0 1 0 6h-2 M6 2v2m4-2v2m4-2v2"/></svg>Bar</span></label>
+        <label><input type="radio" name="role" value="Kitchen"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17v-4a4 4 0 1 1 1-8 5.5 5.5 0 0 1 10 0 4 4 0 1 1 1 8v8H6z M6 17h12"/></svg>Kitchen</span></label>
+        <label><input type="radio" name="role" value="Super Admin"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L4 5v6q0 7 8 11 8-4 8-11V5Z"/></svg>Super Admin</span></label>
+        <label><input type="radio" name="role" value="Manager Cafe"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l2-7h14l2 7q-1 5-6 1-3 4-6 0-5 4-6-1M5 13v8h14v-8M10 21v-5h4v5"/></svg>Manager Cafe</span></label>
+      </div></fieldset>
+      <p role="status" id="notice"></p><button id="enter">Masuk <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      <footer>© 2026 PT Ananta Hira Boga Pratama</footer>
+    </form></div></dialog>
+    <dialog class="gate" id="account" style="max-height:92dvh;overflow:auto"><form id="editAccount"><h2>Kelola akun</h2>
     <small id="hint"></small>
     <label>Akun<select id="target"></select></label>
     <label>ID pengguna<input id="newid" required pattern="[a-zA-Z0-9._\-]{3,32}"></label>
-    <label>Password lo saat ini<input id="current" required type="password" autocomplete="current-password"></label>
+    <label>Email (opsional)<input id="email" type="email"></label><label>Status<select id="enabled"><option value="on">Aktif</option><option value="off">Nonaktif</option></select></label><label>Password Anda saat ini<input id="current" required type="password" autocomplete="current-password"></label>
     <label>Password baru akun pilihan<input id="newpass" required type="password" minlength="12" maxlength="128" placeholder="Minimal 12 karakter" autocomplete="new-password"></label>
     <button>Simpan perubahan</button><button type="button" onclick="me.change?logout():el('account').close()">Batal</button><p id="msgAccount" role="status"></p></form></dialog>
 </body></html>

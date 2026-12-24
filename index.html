@@ -608,188 +608,7 @@ window.addEventListener(&#x27;load&#x27;,loadDay);
         // =========================================================================
         // 1. DATA AWAL LENGKAP AHBP (BB001-BB030, WIP01-WIP05, 10 MENU RIIL)
         // =========================================================================
-        const DEFAULT_MATERIALS = [
-            { code: 'BB001', name: 'Susu Full Cream', cat: 'Dairy & Bar', buyPrice: 18500, packQty: 1000, unit: 'ml', stock: 15000, parStock: 5000 },
-            { code: 'BB002', name: 'Beans Houseblend', cat: 'Coffee & Syrup', buyPrice: 195000, packQty: 1000, unit: 'gr', stock: 5000, parStock: 2000 },
-            { code: 'BB003', name: 'Bubuk Creamer', cat: 'Dairy & Bar', buyPrice: 38000, packQty: 1000, unit: 'gr', stock: 3000, parStock: 1000 },
-            { code: 'BB004', name: 'Susu Evaporasi', cat: 'Dairy & Bar', buyPrice: 16500, packQty: 380, unit: 'gr', stock: 3800, parStock: 1500 },
-            { code: 'BB005', name: 'Gula Aren Cair', cat: 'Coffee & Syrup', buyPrice: 28000, packQty: 1000, unit: 'ml', stock: 4000, parStock: 1500 },
-            { code: 'BB006', name: 'Syrup Vanilla', cat: 'Coffee & Syrup', buyPrice: 115000, packQty: 750, unit: 'ml', stock: 1500, parStock: 750 },
-            { code: 'BB007', name: 'Mango Puree / Jam', cat: 'Coffee & Syrup', buyPrice: 45000, packQty: 1000, unit: 'gr', stock: 2500, parStock: 1000 },
-            { code: 'BB008', name: 'Cocoa Powder', cat: 'Coffee & Syrup', buyPrice: 85000, packQty: 1000, unit: 'gr', stock: 2000, parStock: 800 },
-            { code: 'BB009', name: 'Air Mineral Galon', cat: 'Dairy & Bar', buyPrice: 20000, packQty: 19000, unit: 'ml', stock: 38000, parStock: 19000 },
-            { code: 'BB010', name: 'Es Batu Kristal', cat: 'Dairy & Bar', buyPrice: 15000, packQty: 10000, unit: 'gr', stock: 20000, parStock: 8000 },
-            { code: 'BB011', name: 'Cup Cold 14oz + Lid + Straw', cat: 'Packaging', buyPrice: 1150, packQty: 1, unit: 'pcs', stock: 500, parStock: 150 },
-            { code: 'BB012', name: 'Cup Hot 8oz + Lid', cat: 'Packaging', buyPrice: 1250, packQty: 1, unit: 'pcs', stock: 300, parStock: 100 },
-            { code: 'BB013', name: 'Botol To Go 250ml', cat: 'Packaging', buyPrice: 2200, packQty: 1, unit: 'pcs', stock: 120, parStock: 40 },
-            { code: 'BB014', name: 'Beras Pulen', cat: 'Dry & Bumbu', buyPrice: 15500, packQty: 1000, unit: 'gr', stock: 15000, parStock: 5000 },
-            { code: 'BB015', name: 'Ayam Fillet Paha', cat: 'Kitchen & Protein', buyPrice: 52000, packQty: 1000, unit: 'gr', stock: 6000, parStock: 2500 },
-            { code: 'BB016', name: 'Ayam Potong Ungkep', cat: 'Kitchen & Protein', buyPrice: 48000, packQty: 1000, unit: 'gr', stock: 8000, parStock: 3000 },
-            { code: 'BB017', name: 'Ikan Nila Fillet', cat: 'Kitchen & Protein', buyPrice: 58000, packQty: 1000, unit: 'gr', stock: 4000, parStock: 1500 },
-            { code: 'BB018', name: 'Ikan Tongkol Suwir', cat: 'Kitchen & Protein', buyPrice: 46000, packQty: 1000, unit: 'gr', stock: 3500, parStock: 1500 },
-            { code: 'BB019', name: 'Tempe Papan', cat: 'Kitchen & Protein', buyPrice: 8000, packQty: 400, unit: 'gr', stock: 2400, parStock: 800 },
-            { code: 'BB020', name: 'Tahu Kuning', cat: 'Kitchen & Protein', buyPrice: 10000, packQty: 10, unit: 'pcs', stock: 40, parStock: 15 },
-            { code: 'BB021', name: 'Telur Ayam', cat: 'Kitchen & Protein', buyPrice: 29000, packQty: 1000, unit: 'gr', stock: 4000, parStock: 1500 },
-            { code: 'BB022', name: 'Minyak Goreng', cat: 'Dry & Bumbu', buyPrice: 17500, packQty: 1000, unit: 'ml', stock: 8000, parStock: 3000 },
-            { code: 'BB023', name: 'Bawang Merah', cat: 'Dry & Bumbu', buyPrice: 42000, packQty: 1000, unit: 'gr', stock: 2500, parStock: 1000 },
-            { code: 'BB024', name: 'Bawang Putih', cat: 'Dry & Bumbu', buyPrice: 38000, packQty: 1000, unit: 'gr', stock: 2500, parStock: 1000 },
-            { code: 'BB025', name: 'Cabe Rawit Merah', cat: 'Dry & Bumbu', buyPrice: 55000, packQty: 1000, unit: 'gr', stock: 2000, parStock: 800 },
-            { code: 'BB026', name: 'Cabe Merah Keriting', cat: 'Dry & Bumbu', buyPrice: 48000, packQty: 1000, unit: 'gr', stock: 2000, parStock: 800 },
-            { code: 'BB027', name: 'Terasi Udang', cat: 'Dry & Bumbu', buyPrice: 60000, packQty: 1000, unit: 'gr', stock: 1000, parStock: 400 },
-            { code: 'BB028', name: 'Kecap Manis', cat: 'Dry & Bumbu', buyPrice: 22000, packQty: 1000, unit: 'ml', stock: 2000, parStock: 800 },
-            { code: 'BB029', name: 'Garam & Bumbu Rempah', cat: 'Dry & Bumbu', buyPrice: 25000, packQty: 1000, unit: 'gr', stock: 3000, parStock: 1000 },
-            { code: 'BB030', name: 'Box Takeaway + Alat Makan', cat: 'Packaging', buyPrice: 1800, packQty: 1, unit: 'pcs', stock: 250, parStock: 80 }
-        ];
-
-        const DEFAULT_WIPS = [
-            {
-                code: 'WIP01', name: 'LIQUID BREW (Espresso/Cold Brew Base)', yieldQty: 1000, unit: 'ml',
-                lines: [
-                    { code: 'BB002', qty: 120 },
-                    { code: 'BB009', qty: 1050 }
-                ]
-            },
-            {
-                code: 'WIP02', name: 'CREAMER PREP (House Creamer)', yieldQty: 1000, unit: 'ml',
-                lines: [
-                    { code: 'BB003', qty: 300 },
-                    { code: 'BB004', qty: 380 },
-                    { code: 'BB009', qty: 400 }
-                ]
-            },
-            {
-                code: 'WIP03', name: 'NASI PUTIH MATANG', yieldQty: 1000, unit: 'gr',
-                lines: [
-                    { code: 'BB014', qty: 500 },
-                    { code: 'BB009', qty: 600 }
-                ]
-            },
-            {
-                code: 'WIP04', name: 'AYAM GORENG SERUNDENG PREP', yieldQty: 1000, unit: 'gr',
-                lines: [
-                    { code: 'BB016', qty: 1100 },
-                    { code: 'BB022', qty: 150 },
-                    { code: 'BB029', qty: 45 }
-                ]
-            },
-            {
-                code: 'WIP05', name: 'SAMBAL TERASI HOUSE', yieldQty: 500, unit: 'gr',
-                lines: [
-                    { code: 'BB025', qty: 150 },
-                    { code: 'BB026', qty: 150 },
-                    { code: 'BB023', qty: 100 },
-                    { code: 'BB027', qty: 35 },
-                    { code: 'BB022', qty: 80 }
-                ]
-            }
-        ];
-
-        const DEFAULT_MENUS = [
-            {
-                code: 'RVSB06', name: 'ES KOPI SUSU GULA AREN', cat: 'Beverage', addCostPct: 10, targetFcPct: 25, usp: 40000,
-                bom: [
-                    { type: 'WIP', code: 'WIP01', qty: 60 },
-                    { type: 'BB', code: 'BB001', qty: 120 },
-                    { type: 'WIP', code: 'WIP02', qty: 30 },
-                    { type: 'BB', code: 'BB005', qty: 30 },
-                    { type: 'BB', code: 'BB010', qty: 150 },
-                    { type: 'BB', code: 'BB011', qty: 1 }
-                ]
-            },
-            {
-                code: 'RVSB28', name: 'Hot / Ice Choco Milk', cat: 'Beverage', addCostPct: 10, targetFcPct: 20, usp: 39000,
-                bom: [
-                    { type: 'BB', code: 'BB008', qty: 25 },
-                    { type: 'BB', code: 'BB001', qty: 160 },
-                    { type: 'WIP', code: 'WIP02', qty: 25 },
-                    { type: 'BB', code: 'BB005', qty: 15 },
-                    { type: 'BB', code: 'BB010', qty: 120 },
-                    { type: 'BB', code: 'BB011', qty: 1 }
-                ]
-            },
-            {
-                code: 'RVSB29', name: 'Kaala To Go (250ml)', cat: 'Beverage', addCostPct: 10, targetFcPct: 30, usp: 70000,
-                bom: [
-                    { type: 'WIP', code: 'WIP01', qty: 120 },
-                    { type: 'BB', code: 'BB001', qty: 180 },
-                    { type: 'WIP', code: 'WIP02', qty: 50 },
-                    { type: 'BB', code: 'BB005', qty: 45 },
-                    { type: 'BB', code: 'BB013', qty: 1 }
-                ]
-            },
-            {
-                code: 'RVSB34', name: 'Mango Milk Tea', cat: 'Beverage', addCostPct: 10, targetFcPct: 20, usp: 35000,
-                bom: [
-                    { type: 'BB', code: 'BB007', qty: 60 },
-                    { type: 'BB', code: 'BB001', qty: 130 },
-                    { type: 'WIP', code: 'WIP02', qty: 30 },
-                    { type: 'BB', code: 'BB010', qty: 150 },
-                    { type: 'BB', code: 'BB011', qty: 1 }
-                ]
-            },
-            {
-                code: 'RVSB01', name: 'Americano / Long Black', cat: 'Beverage', addCostPct: 10, targetFcPct: 20, usp: 32000,
-                bom: [
-                    { type: 'WIP', code: 'WIP01', qty: 80 },
-                    { type: 'BB', code: 'BB009', qty: 120 },
-                    { type: 'BB', code: 'BB010', qty: 150 },
-                    { type: 'BB', code: 'BB011', qty: 1 }
-                ]
-            },
-            {
-                code: 'RVSF27', name: 'Nasi Ayam Santara', cat: 'Food', addCostPct: 10, targetFcPct: 35, usp: 55000,
-                bom: [
-                    { type: 'WIP', code: 'WIP03', qty: 200 },
-                    { type: 'WIP', code: 'WIP04', qty: 180 },
-                    { type: 'WIP', code: 'WIP05', qty: 35 },
-                    { type: 'BB', code: 'BB019', qty: 40 },
-                    { type: 'BB', code: 'BB020', qty: 1 }
-                ]
-            },
-            {
-                code: 'RVSF28', name: 'Nasi Bahari Santara', cat: 'Food', addCostPct: 10, targetFcPct: 35, usp: 57000,
-                bom: [
-                    { type: 'WIP', code: 'WIP03', qty: 200 },
-                    { type: 'BB', code: 'BB018', qty: 120 },
-                    { type: 'WIP', code: 'WIP05', qty: 40 },
-                    { type: 'BB', code: 'BB021', qty: 60 },
-                    { type: 'BB', code: 'BB022', qty: 30 }
-                ]
-            },
-            {
-                code: 'RVSF56', name: 'Nasi Bahari Nila', cat: 'Food', addCostPct: 10, targetFcPct: 30, usp: 65000,
-                bom: [
-                    { type: 'WIP', code: 'WIP03', qty: 200 },
-                    { type: 'BB', code: 'BB017', qty: 180 },
-                    { type: 'WIP', code: 'WIP05', qty: 40 },
-                    { type: 'BB', code: 'BB022', qty: 40 }
-                ]
-            },
-            {
-                code: 'RVSF21', name: 'Steamed Jasmine Rice', cat: 'Food', addCostPct: 10, targetFcPct: 35, usp: 7500,
-                bom: [
-                    { type: 'WIP', code: 'WIP03', qty: 200 }
-                ]
-            },
-            {
-                code: 'RVSF03', name: 'Herbed Tempeh', cat: 'Food', addCostPct: 10, targetFcPct: 35, usp: 5000,
-                bom: [
-                    { type: 'BB', code: 'BB019', qty: 60 },
-                    { type: 'BB', code: 'BB022', qty: 15 },
-                    { type: 'BB', code: 'BB029', qty: 5 }
-                ]
-            }
-        ];
-
-        // =========================================================================
-        // 2. GOOGLE APPS SCRIPT TEMPLATE (Code.gs) UNTUK DATABASE GOOGLE SHEETS
-        // =========================================================================
-        
-
-        // =========================================================================
-        // 3. APPLICATION STATE & STORAGE
-        // =========================================================================
-        const STORAGE_KEY = 'ahbp_simple_cogs_opname_v1';
+        const STORAGE_KEY = 'ahbp_cogs_18_v3';
         const API_URL = 'https://script.google.com/macros/s/AKfycbyfaikJCOI_IWRtcO_71aEKQzylNiIielgvKbTj3HiQ9n5EMG0GrlJQ7xxZQbwQ6dC3/exec';
 
         let appState = {
@@ -825,48 +644,6 @@ window.addEventListener(&#x27;load&#x27;,loadDay);
 
 
 
-        function loadAppState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (parsed && Array.isArray(parsed.materials) && Array.isArray(parsed.menus)) {
-                        dirty=parsed.dirty===true; base=parsed.base; appState.materials = parsed.materials;
-                        appState.wips = parsed.wips || [];
-                        appState.menus = parsed.menus;
-                        appState.physicalStocks = parsed.physicalStocks || {};
-                        appState.logs = parsed.logs || [];
-                        loadMenuToDraft(appState.menus[0]?.code || 'RVSB06', false);
-                        return;
-                    }
-                }
-            } catch (e) {
-                console.error(e);
-            }
-            resetToDefaultData(false);
-        }
-
-        function resetToDefaultData(notify = true) {
-            appState.materials = DEFAULT_MATERIALS.map(m => ({ ...m }));
-            appState.wips = DEFAULT_WIPS.map(w => ({ ...w, lines: w.lines.map(l => ({ ...l })) }));
-            appState.menus = DEFAULT_MENUS.map(mn => ({ ...mn, bom: mn.bom.map(b => ({ ...b })) }));
-            appState.physicalStocks = {};
-            appState.materials.forEach(m => {
-                appState.physicalStocks[m.code] = m.stock;
-            });
-            appState.salesCart = [];
-            appState.logs = [
-                { time: formatNow(), type: 'INIT', text: 'Data awal operasional AHBP (30 Bahan Baku, 5 WIP, 10 Menu) dimuat.' }
-            ];
-            loadMenuToDraft('RVSB06', false);
-            if(notify) persistState(); else cacheState();
-            renderAll();
-            if (notify) showToast('Data berhasil dikembalikan ke default AHBP.', 'info');
-        }
-
-        // =========================================================================
-        // 4. COGS & BOM EXPLOSION CALCULATORS
-        // =========================================================================
         function findMaterial(code) {
             return appState.materials.find(m => m.code === code) || null;
         }
@@ -910,13 +687,13 @@ window.addEventListener(&#x27;load&#x27;,loadDay);
                 const info = lookupItem(line.type, line.code);
                 baseHppRaw += info.unitCost * (line.qty || 0);
             });
-            const baseHpp = Math.round(baseHppRaw);
-            const addCostRp = Math.round(baseHpp * ((menuObj.addCostPct || 0) / 100));
+            const baseHpp = baseHppRaw;
+            const addCostRp = baseHpp * ((menuObj.addCostPct || 0) / 100);
             const totalCogs = baseHpp + addCostRp;
             const targetFrac = (menuObj.targetFcPct || 25) / 100;
             const minSuggested = targetFrac > 0 ? Math.ceil((totalCogs / targetFrac) / 500) * 500 : 0;
             const actualFc = menuObj.usp > 0 ? (totalCogs / menuObj.usp) * 100 : 0;
-            const profit = menuObj.usp > 0 ? (menuObj.usp - totalCogs) : 0;
+            const profit = menuObj.usp - totalCogs;
             const isOver = menuObj.usp > 0 && actualFc > menuObj.targetFcPct;
             return { baseHpp, addCostRp, totalCogs, minSuggested, actualFc, profit, isOver };
         }
@@ -1211,6 +988,8 @@ window.addEventListener(&#x27;load&#x27;,loadDay);
                 return;
             }
 
+            if(!d.isNew && d.originalCode!==d.code.trim().toUpperCase())return showToast('Kode menu lama tidak dapat diganti. Gunakan Duplikat.', 'danger');
+            if(d.isNew && appState.menus.some(m=>m.code===d.code.trim().toUpperCase()))return showToast('Kode sudah ada.', 'danger');
             const savedObj = {
                 code: d.code.trim().toUpperCase(),
                 name: d.name.trim(),
@@ -1408,10 +1187,10 @@ window.addEventListener(&#x27;load&#x27;,loadDay);
         }
 
         function saveOpnameAndSync() {
-            let varianceCount = 0;
+            const audit=appState.materials.map(m=>({code:m.code,before:m.stock,after:appState.physicalStocks[m.code]??m.stock}));let varianceCount = 0;
             appState.materials.forEach(m => {
                 const phys = appState.physicalStocks[m.code] !== undefined ? appState.physicalStocks[m.code] : m.stock;
-                if (Math.abs(phys - m.stock) > 0.01) {
+                if (phys !== m.stock) {
                     varianceCount++;
                     m.stock = phys;
                 }
@@ -1419,7 +1198,7 @@ window.addEventListener(&#x27;load&#x27;,loadDay);
 
             appState.logs.unshift({
                 time: formatNow(),
-                type: 'OPNAME',
+                type: 'OPNAME',audit,
                 text: `Stock Opname disimpan (${varianceCount} bahan disesuaikan ke stok fisik aktual).`
             });
 
@@ -1684,6 +1463,7 @@ window.addEventListener(&#x27;load&#x27;,loadDay);
                 m[field] = val;
             } else {
                 const num = parseFloat(val);
+                if(field==='packQty' && !(num>0))return showToast('Isi kemasan harus positif','danger');
                 if (!isNaN(num) && num >= 0) m[field] = num;
             }
             persistState();
@@ -1891,81 +1671,69 @@ window.addEventListener(&#x27;load&#x27;,loadDay);
         }
         const fields = ['materials','wips','menus','physicalStocks','logs'];
         const snapshot = obj => Object.fromEntries(fields.map(k=>[k,obj[k] ?? (k==='physicalStocks'?{}:[])]));
-        const canonical = obj => JSON.stringify(obj, (_,v)=>v && typeof v==='object' && !Array.isArray(v)
-            ? Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])) : v);
-        let base, dirty=false, running=false, timer, version=0;
-        function cacheState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({...snapshot(appState),dirty,base:dirty?base:undefined}));
-            } catch {
-                showToast('Penyimpanan lokal gagal. Jangan tutup halaman.', 'danger');
-            }
+        const COGS_URL='https://script.google.com/macros/s/AKfycbxs0KEVkqwlvicwjj53x7klKFEO-iprsisYfVlTS6wib3ccxHMxsoPRMmahmMJLUfIW2w/exec';
+        let revision='',secret='',dirty=false,running=false,timer,version=0;
+        const lockView=value=>{document.getElementById('workspace').inert=value;document.getElementById('side').inert=value};
+        function cacheState(){
+            try{
+                if(dirty)localStorage.setItem(STORAGE_KEY,JSON.stringify({revision,data:snapshot(appState)}));
+                else localStorage.removeItem(STORAGE_KEY);
+            }catch{showToast('Cadangan lokal gagal. Jangan tutup halaman.', 'danger')}
         }
-        function persistState() {
-            dirty=true;
-            version++;
-            cacheState();
+        function persistState(){
+            dirty=true;version++;cacheState();
             statusApi('Menunggu sinkronisasi…');
-            clearTimeout(timer);
-            timer=setTimeout(()=>syncNow(false),650);
+            clearTimeout(timer);timer=setTimeout(()=>syncNow(false),800);
         }
-        async function readPortal() {
-            const {data}=await apiCall();
-            if(data===null)return null;
-            if(!data || !['materials','menus','wips','logs'].every(k=>Array.isArray(data[k])))
-                throw Error('Format data COGS tidak sesuai');
-            return snapshot(data);
+        async function requestCOGS(payload){
+            if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(COGS_URL))throw Error('Isi COGS_URL di index.html');
+            const r=await fetch(COGS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...payload,secret}),signal:AbortSignal.timeout(45000)});
+            const result=await r.json();
+            if(!r.ok||result.status!=='ok'||!result.revision)throw Error(result.message||'Respons server tidak valid');
+            return result;
         }
-        async function syncNow(manual=true) {
+        async function syncNow(manual=true){
             if(running)return;
-            clearTimeout(timer);
-            running=true;
-            const started=version;
-            const btn=document.getElementById('sync-now-btn');
-            btn.disabled=true;
-            statusApi(dirty?'Menyimpan COGS…':'Memeriksa COGS…');
-            try {
-                const remote=await readPortal();
-                const before=canonical(remote);
-                if(manual && remote===null && !dirty && confirm('Server COGS masih kosong. Kirim data lokal yang sedang tampil, termasuk bahan dan resep, ke Google Sheets?')){
-                    dirty=true;
-                    cacheState();
-                }
-                if(dirty){
-                    const local=JSON.parse(JSON.stringify(snapshot(appState)));
-                    if(before!==canonical(local)){
-                        if(remote!==null && before!==base){
-                            if(!manual || !confirm('Data server berbeda. Timpa seluruh data COGS server dengan data lokal? Batal mempertahankan kedua versi tanpa mengirim.'))
-                                throw Error('Konflik data. Periksa versi server sebelum mencoba lagi');
-                        }
-                        if(remote===null && base && base!=='null' && (!manual || !confirm('Data server kosong. Pulihkan dari salinan lokal?')))
-                            throw Error('Server kosong. Periksa sebelum memulihkan');
-                        await apiCall({}, {action:'SYNC_ALL',data:local});
-                        if(canonical(await readPortal())!==canonical(local)) throw Error('Hasil baca ulang berbeda');
+            if(!secret){document.getElementById('login').showModal();return}
+            clearTimeout(timer);running=true;
+            const started=version, saving=dirty;
+            statusApi(saving?'Menyimpan…':'Memuat…');
+            try{
+                const sent=JSON.parse(JSON.stringify(snapshot(appState)));
+                const result=await requestCOGS(saving?{action:'SYNC_ALL',revision,data:sent}:{action:'READ'});
+                if(!saving && started!==version){timer=setTimeout(()=>syncNow(false),800);return;}
+                if(saving){
+                    if(started!==version){
+                        const n=appState.logs.length-sent.logs.length;
+                        appState.logs=appState.logs.slice(0,n).concat(result.data.logs);
+                    }else{
+                        appState.logs=result.data.logs;
+                        dirty=false;
                     }
-                    base=canonical(local);
-                    dirty=version!==started;
-                    cacheState();
-                } else {
-                    base=before;
-                    if(remote && canonical(snapshot(appState))!==before){
-                        const code=appState.draft.originalCode;
-                        Object.assign(appState,remote);
-                        loadMenuToDraft(appState.menus.some(m=>m.code===code)?code:appState.menus[0]?.code,false);
-                        cacheState();
-                        renderAll();
+                }else{
+                    const old=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');
+                    const restore=old&&old.revision===result.revision;
+                    if(old&&!restore){
+                        localStorage.setItem(STORAGE_KEY+'_backup_'+Date.now(),JSON.stringify(old));
+                        alert('Server sudah berubah. Salinan lokal lama dicadangkan di browser. Periksa data sebelum mengulangi transaksi.');
                     }
+                    Object.assign(appState,restore?old.data:result.data);
+                    dirty=!!restore;
+                    loadMenuToDraft(appState.menus.some(m=>m.code===appState.draft.originalCode)?appState.draft.originalCode:appState.menus[0].code,false);
+                    switchTab(appState.activeTab);
+                    lockView(false);
+                    document.getElementById('login').close();
+                    document.querySelector('#view-closing iframe').contentWindow.refreshCatalog?.();
                 }
-                statusApi(dirty?'Menunggu sinkronisasi…':base==='null'?'COGS lokal · server kosong':'Google Sheets · COGS sesuai');
-                document.querySelector('#view-closing iframe').contentWindow.refreshCatalog?.();
-            } catch(e) {
-                statusApi(dirty?'COGS belum terkirim · ↻':'COGS lokal · ↻');
-                showToast(e.message+' · Klik ↻ untuk mencoba lagi.', 'danger');
-            } finally {
-                running=false;
-                btn.disabled=false;
-                if(version!==started && dirty)timer=setTimeout(()=>syncNow(false),650);
-            }
+                revision=result.revision;cacheState();
+                statusApi(dirty?'Menunggu sinkronisasi…':'Google Sheets · COGS sesuai');
+                if(dirty)timer=setTimeout(()=>syncNow(false),800);
+            }catch(e){
+                statusApi(dirty?'Belum terkirim · ↻':'Gagal memuat · ↻');
+                document.getElementById('notice').textContent=e.message;
+                showToast(e.message,'danger');
+                if(!revision)secret='';
+            }finally{running=false}
         }
         window.addEventListener('online',()=>{if(dirty)syncNow(false)});
         window.addEventListener('beforeunload',e=>{
@@ -1994,8 +1762,8 @@ window.addEventListener(&#x27;load&#x27;,loadDay);
             }
             if(!mapped.length)return 'Pilih bahan COGS dengan satuan yang sama terlebih dahulu.';
             if(!confirm('Terapkan '+mapped.length+' dari '+entries.length+' hitungan '+area+' tanggal '+date+' ke stok sistem sekarang? Stok sebelumnya akan diganti.'))return 'Stok tidak diubah.';
-            for(const [m,qty] of mapped){m.stock=qty;appState.physicalStocks[m.code]=qty}
-            appState.logs.unshift({time:formatNow(),type:'OPNAME',text:'Opname '+area+' '+date+' diterapkan ke '+mapped.length+' bahan.'});
+            const audit=mapped.map(([m,after])=>({code:m.code,before:m.stock,after}));for(const [m,qty] of mapped){m.stock=qty;appState.physicalStocks[m.code]=qty}
+            appState.logs.unshift({time:formatNow(),type:'OPNAME',audit,date,text:'Opname '+area+' '+date+' diterapkan ke '+mapped.length+' bahan.'});
             persistState();
             renderAll();
             return mapped.length+' bahan diterapkan ke COGS. '+(entries.length-mapped.length)+' belum terhubung. Cek status sinkronisasi di atas.';
@@ -2014,6 +1782,7 @@ window.addEventListener(&#x27;load&#x27;,loadDay);
         });
         matchMedia('(max-width:900px)').addEventListener('change', () => setDrawer(false));
         function switchTab(tabId) {
+            if(!secret)return;
             if(tabId==='closing'){
                 const daily=document.querySelector('#view-closing iframe').contentWindow;
                 daily.refreshCatalog?.();
@@ -2058,12 +1827,28 @@ window.addEventListener(&#x27;load&#x27;,loadDay);
             window.lucide?.createIcons();
         }
 
-        window.onload = function () {
-            loadAppState();
-            switchTab('master');
-            document.getElementById('workspace').inert=true;
-            syncNow(false).finally(()=>document.getElementById('workspace').inert=false);
+        window.onload = function(){
+            appState.activeTab='master';
+            lockView(true);
+            const modal=document.getElementById('login');
+            modal.oncancel=e=>e.preventDefault();
+            modal.showModal();
+            document.getElementById('unlock').onsubmit=e=>{
+                e.preventDefault();if(running)return;
+                secret=document.getElementById('access').value;
+                document.getElementById('access').value='';
+                document.getElementById('notice').textContent='Memuat data…';
+                syncNow();
+            };
         };
     </script>
-</body>
-</html>
+    <dialog id="login" style="margin:auto;border-radius:18px;padding:28px;width:min(92vw,390px)">
+      <form id="unlock" class="space-y-4">
+        <h2 class="text-xl font-bold">AHBP · COGS &amp; Opname</h2>
+        <label for="access">Kunci akses COGS</label>
+        <input class="border rounded-xl w-full p-3" required type="password" id="access" autocomplete="current-password">
+        <button class="w-full bg-slate-900 text-white rounded-xl p-3">Buka database</button>
+        <p role="status" id="notice" class="text-xs text-rose-700"></p>
+      </form>
+    </dialog>
+</body></html>
